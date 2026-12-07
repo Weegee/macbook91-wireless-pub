@@ -41,8 +41,10 @@ install="$_pkgname.install"
 # linux-cachyos-lts-headers and cannot. Depends set in package() are not
 # checked at build time, and the built package carries them all the same.
 optdepends=('linux-cachyos-headers: build the patched drivers for the current CachyOS kernel as well'
-            'bluez-utils: lets macbook91-wireless-verify read the Bluetooth state')
-makedepends=('make')
+            'bluez-utils: lets macbook91-wireless-verify read the Bluetooth state'
+            'gettext: lets the tools and the install note print their messages in German')
+# gettext: msgfmt compiles the message catalogs in package().
+makedepends=('make' 'gettext')
 
 # One source: the reproducible tarball `make dist` writes to dist/. Its kernel
 # half is fetched by packaging/fetch-upstream.sh from git.kernel.org and checked

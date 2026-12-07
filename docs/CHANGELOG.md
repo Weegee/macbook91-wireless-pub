@@ -4,6 +4,19 @@ Versions have the form YYYYMMDD.NN (release date, NN counts releases that
 day); the tag is v<version>. Releases before 20261021.01 are not part of this
 repository. Test evidence per version is in [test-status.json](test-status.json).
 
+## Unreleased
+
+No driver change. The messages of the package are translatable; German comes
+with it.
+
+- `macbook91-wireless-verify`, `kernel-series` and the install note speak
+  German when `LANGUAGE`, `LC_ALL`, `LC_MESSAGES` or `LANG` ask for it (needs
+  the optional dependency `gettext`). Commands, options, `PASS`, `WARN`,
+  `FAIL`, `INFO` and the last line of the report stay the same in every
+  language; `LC_ALL=C` gives the English texts. The pacman hook's own
+  description and the kernel messages stay English.
+- German docs: `README.de.md` (also installed with the package) and `docs/de/`.
+
 ## 20261124.01 (2026-11-24)
 
 No driver change. The report of `macbook91-wireless-verify` is coloured on a

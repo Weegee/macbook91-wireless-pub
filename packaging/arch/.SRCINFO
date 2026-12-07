@@ -11,8 +11,10 @@ pkgbase = macbook91-wireless-dkms
 	license = ISC
 	license = MIT
 	makedepends = make
+	makedepends = gettext
 	optdepends = linux-cachyos-headers: build the patched drivers for the current CachyOS kernel as well
 	optdepends = bluez-utils: lets macbook91-wireless-verify read the Bluetooth state
+	optdepends = gettext: lets the tools and the install note print their messages in German
 	source = macbook91-wireless-dkms-20261124.01.tar
 	sha256sums = 0f10a2425e9c1bfd07c18f533d0c3df36693041dc78c3a42b79b0fa4c2740e29
 

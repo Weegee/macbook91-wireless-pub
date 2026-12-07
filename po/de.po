@@ -1,0 +1,470 @@
+# German translation of the macbook91-wireless tools.
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Weegee
+msgid ""
+msgstr ""
+"Project-Id-Version: macbook91-wireless\n"
+"Report-Msgid-Bugs-To: https://github.com/Weegee/macbook91-wireless-pub\n"
+"POT-Creation-Date: 2026-12-07 21:35+0100\n"
+"PO-Revision-Date: 2026-12-07 21:30+0100\n"
+"Last-Translator: Claude\n"
+"Language-Team: German\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "error:"
+msgstr "Fehler:"
+
+#, sh-printf-format
+msgid "Usage: %s [--reload]"
+msgstr "Aufruf: %s [--reload]"
+
+#, sh-printf-format
+msgid "Run '%s --help' for more"
+msgstr "Mehr dazu: '%s --help'"
+
+#, sh-printf-format
+msgid ""
+"Usage: %s [--reload]\n"
+"\n"
+"Check that the patched WLAN and Bluetooth drivers of macbook91-wireless are\n"
+"the ones running on this MacBook9,1. The report has one line per check,\n"
+"starting with PASS, WARN, FAIL or INFO, and a last line with the totals.\n"
+"\n"
+"Examples:\n"
+"  %s\n"
+"  sudo %s --reload\n"
+"\n"
+"Options:\n"
+"      --reload     load the installed modules now, then check (needs root;\n"
+"                   WLAN and Bluetooth drop for a few seconds)\n"
+"  -h, --help       show this help and exit\n"
+"  -V, --version    show the version and exit\n"
+"\n"
+"Exit status:\n"
+"  0  no check failed (warnings do not count)\n"
+"  1  at least one check failed, or the modules could not be reloaded\n"
+"  2  invalid usage, or --reload without root\n"
+"\n"
+"Docs and bug reports: %s\n"
+msgstr ""
+"Aufruf: %s [--reload]\n"
+"\n"
+"Prüfen, ob die gepatchten WLAN- und Bluetooth-Treiber von macbook91-"
+"wireless\n"
+"auf diesem MacBook9,1 laufen. Der Bericht hat eine Zeile je Prüfung, die "
+"mit\n"
+"PASS, WARN, FAIL oder INFO beginnt, und eine letzte Zeile mit den Summen.\n"
+"\n"
+"Beispiele:\n"
+"  %s\n"
+"  sudo %s --reload\n"
+"\n"
+"Optionen:\n"
+"      --reload     die installierten Module jetzt laden, dann prüfen "
+"(braucht\n"
+"                   root; WLAN und Bluetooth fallen kurz aus)\n"
+"  -h, --help       diese Hilfe anzeigen\n"
+"  -V, --version    die Version anzeigen\n"
+"\n"
+"Exit-Status:\n"
+"  0  keine Prüfung fehlgeschlagen (Warnungen zählen nicht)\n"
+"  1  mindestens eine Prüfung fehlgeschlagen oder Module nicht neu geladen\n"
+"  2  falscher Aufruf oder --reload ohne root\n"
+"\n"
+"Doku und Fehlermeldungen: %s\n"
+
+msgid "cancelled"
+msgstr "abgebrochen"
+
+#, sh-printf-format
+msgid "The modules may be unloaded; load them with: %s"
+msgstr "Die Module sind vielleicht entladen; so lädst du sie: %s"
+
+msgid "--reload needs root"
+msgstr "--reload braucht root"
+
+#, sh-printf-format
+msgid "Run: %s"
+msgstr "Aufruf: %s"
+
+msgid ""
+"reloading brcmfmac and hci_uart; WLAN and Bluetooth drop for a few seconds"
+msgstr "lade brcmfmac und hci_uart neu; WLAN und Bluetooth fallen kurz aus"
+
+#, sh-printf-format
+msgid "cannot unload %s"
+msgstr "%s lässt sich nicht entladen"
+
+#, sh-printf-format
+msgid "See: %s"
+msgstr "Siehe: %s"
+
+#, sh-printf-format
+msgid "unloaded %s"
+msgstr "%s entladen"
+
+#, sh-printf-format
+msgid "cannot load %s"
+msgstr "%s lässt sich nicht laden"
+
+#, sh-printf-format
+msgid "loaded %s"
+msgstr "%s geladen"
+
+#, sh-printf-format
+msgid "cannot unload %s (in use?)"
+msgstr "%s lässt sich nicht entladen (in Benutzung?)"
+
+#, sh-printf-format
+msgid "Check: %s"
+msgstr "Prüfen mit: %s"
+
+msgid "waiting up to 30 s for the WLAN interface and hci0 (Ctrl+C cancels)"
+msgstr ""
+"warte bis zu 30 s auf die WLAN-Schnittstelle und hci0 (Strg+C bricht ab)"
+
+#, sh-printf-format
+msgid "still waiting after %d of 30 s"
+msgstr "warte noch, %d von 30 s sind um"
+
+#, sh-printf-format
+msgid "License: %s"
+msgstr "Lizenz: %s"
+
+#, sh-printf-format
+msgid "unknown option: %s"
+msgstr "unbekannte Option: %s"
+
+#, sh-printf-format
+msgid "unexpected argument: %s"
+msgstr "unerwartetes Argument: %s"
+
+#, sh-printf-format
+msgid "macbook91-wireless is not installed (no %s); install it with: %s"
+msgstr ""
+"macbook91-wireless ist nicht installiert (kein %s); installieren mit: %s"
+
+#, sh-printf-format
+msgid "package %s, running kernel %s"
+msgstr "Paket %s, laufender Kernel %s"
+
+#, sh-printf-format
+msgid "kernel series: %s is missing (reinstall: %s)"
+msgstr "Kernel-Serie: %s fehlt (neu installieren: %s)"
+
+#, sh-printf-format
+msgid "kernel series: %s"
+msgstr "Kernel-Serie: %s"
+
+#, sh-printf-format
+msgid "%s: modprobe resolves to the stock module (%s); DKMS build missing?"
+msgstr "%s: modprobe findet das Originalmodul (%s); fehlt der DKMS-Build?"
+
+#, sh-printf-format
+msgid "%s: installed module is %s, the package sources are %s"
+msgstr "%s: installiert ist Modul %s, die Paketquellen sind %s"
+
+#, sh-printf-format
+msgid "%s: not loaded"
+msgstr "%s: nicht geladen"
+
+#, sh-printf-format
+msgid "%s: patched module %s loaded"
+msgstr "%s: gepatchtes Modul %s geladen"
+
+#, sh-printf-format
+msgid "%s: the loaded module is not the installed patched one (reboot, or: %s)"
+msgstr ""
+"%s: das geladene Modul ist nicht das installierte gepatchte (neu starten "
+"oder: %s)"
+
+#, sh-printf-format
+msgid "dkms: built and installed for %s"
+msgstr "dkms: für %s gebaut und installiert"
+
+#, sh-printf-format
+msgid ""
+"dkms: not installed for %s (%s); install the headers of this kernel, then "
+"run: %s"
+msgstr ""
+"dkms: für %s nicht installiert (%s); installiere die Header dieses Kernels, "
+"dann: %s"
+
+msgid "no status"
+msgstr "kein Status"
+
+msgid "brcmfmac: chip reset across system sleep on"
+msgstr "brcmfmac: Chip-Reset beim Systemschlaf ist an"
+
+msgid "brcmfmac: pm_reset is off; suspend uses the firmware's own D3 path"
+msgstr "brcmfmac: pm_reset ist aus; beim Suspend läuft der D3-Weg der Firmware"
+
+msgid "brcmfmac: hang recovery by rebind on"
+msgstr "brcmfmac: Wiederherstellung nach Hängern durch Neubinden ist an"
+
+msgid "brcmfmac: reset_rebind is off; a firmware hang needs a manual reload"
+msgstr ""
+"brcmfmac: reset_rebind ist aus; nach einem Firmware-Hänger lädst du von Hand "
+"neu"
+
+msgid "brcmfmac: Wi-Fi P2P off (modprobe.d)"
+msgstr "brcmfmac: Wi-Fi P2P aus (modprobe.d)"
+
+#, sh-printf-format
+msgid "brcmfmac: Wi-Fi P2P on (feature_disable=%s in modprobe.d)"
+msgstr "brcmfmac: Wi-Fi P2P an (feature_disable=%s in modprobe.d)"
+
+msgid "unset"
+msgstr "nicht gesetzt"
+
+#, sh-printf-format
+msgid "firmware: %s present"
+msgstr "Firmware: %s vorhanden"
+
+#, sh-printf-format
+msgid "firmware: %s missing; install it with: %s"
+msgstr "Firmware: %s fehlt; installieren mit: %s"
+
+#, sh-printf-format
+msgid "sleep hook touches WLAN/Bluetooth, likely obsolete now: %s"
+msgstr "Schlaf-Hook greift in WLAN/Bluetooth ein, wohl überholt: %s"
+
+msgid "no sleep hook unloads brcmfmac or hci_uart"
+msgstr "kein Schlaf-Hook entlädt brcmfmac oder hci_uart"
+
+msgid "WLAN: BCM4350 bound to brcmfmac, interface up"
+msgstr "WLAN: BCM4350 an brcmfmac gebunden, Schnittstelle vorhanden"
+
+#, sh-printf-format
+msgid "WLAN: BCM4350 bound to '%s' but no interface"
+msgstr "WLAN: BCM4350 an '%s' gebunden, aber ohne Schnittstelle"
+
+#, sh-printf-format
+msgid "WLAN: BCM4350 (%s) has no driver"
+msgstr "WLAN: BCM4350 (%s) hat keinen Treiber"
+
+msgid "Bluetooth: hci0 present, blocked by rfkill (user setting)"
+msgstr "Bluetooth: hci0 vorhanden, per rfkill gesperrt (deine Einstellung)"
+
+msgid "Bluetooth: hci0 present"
+msgstr "Bluetooth: hci0 vorhanden"
+
+msgid "Bluetooth: no hci0"
+msgstr "Bluetooth: kein hci0"
+
+msgid "this boot"
+msgstr "in diesem Boot"
+
+#, sh-printf-format
+msgid "since %s"
+msgstr "seit %s"
+
+#, sh-printf-format
+msgid "journal: brcmfmac recovered the firmware %d time %s"
+msgid_plural "journal: brcmfmac recovered the firmware %d times %s"
+msgstr[0] "Journal: brcmfmac hat die Firmware %d-mal wiederhergestellt, %s"
+msgstr[1] "Journal: brcmfmac hat die Firmware %d-mal wiederhergestellt, %s"
+
+#, sh-printf-format
+msgid "journal: brcmfmac gave up recovering %s"
+msgstr "Journal: brcmfmac hat die Wiederherstellung aufgegeben, %s"
+
+#, sh-printf-format
+msgid "journal: %d WLAN error line %s (see: %s)"
+msgid_plural "journal: %d WLAN error lines %s (see: %s)"
+msgstr[0] "Journal: %d WLAN-Fehlerzeile %s (siehe: %s)"
+msgstr[1] "Journal: %d WLAN-Fehlerzeilen %s (siehe: %s)"
+
+#, sh-printf-format
+msgid "journal: %d Bluetooth error line %s (see: %s)"
+msgid_plural "journal: %d Bluetooth error lines %s (see: %s)"
+msgstr[0] "Journal: %d Bluetooth-Fehlerzeile %s (siehe: %s)"
+msgstr[1] "Journal: %d Bluetooth-Fehlerzeilen %s (siehe: %s)"
+
+#, sh-printf-format
+msgid "journal: 'unknown advertising packet type' logged %d time %s"
+msgid_plural "journal: 'unknown advertising packet type' logged %d times %s"
+msgstr[0] "Journal: 'unknown advertising packet type' %d-mal protokolliert, %s"
+msgstr[1] "Journal: 'unknown advertising packet type' %d-mal protokolliert, %s"
+
+#, sh-printf-format
+msgid "journal: no WLAN/Bluetooth errors %s"
+msgstr "Journal: keine WLAN-/Bluetooth-Fehler %s"
+
+msgid ""
+"journal: not readable (run as root, or as a member of the group systemd-"
+"journal)"
+msgstr ""
+"Journal: nicht lesbar (als root ausführen oder als Mitglied der Gruppe "
+"systemd-journal)"
+
+#, sh-printf-format
+msgid "Usage: %s MODE [OPTIONS]"
+msgstr "Aufruf: %s MODUS [OPTIONEN]"
+
+#, sh-printf-format
+msgid ""
+"Usage: %s MODE [--series-file FILE] [--modules-root DIR]\n"
+"\n"
+"Say which Linux kernel series the patched macbook91-wireless drivers are "
+"built\n"
+"for, and what to do on any other. DKMS, the pacman hook, the install "
+"scriptlet\n"
+"and macbook91-wireless-verify all ask this script, so they cannot disagree.\n"
+"\n"
+"Examples:\n"
+"  %s --list\n"
+"  %s --kernel \"$(uname -r)\"\n"
+"\n"
+"Modes (exactly one):\n"
+"  --list             print the shipped series, space-separated\n"
+"  --kernel RELEASE   say whether RELEASE belongs to a shipped series\n"
+"  --hook             warn on stderr about every installed kernel of another\n"
+"                     series (the pacman hook)\n"
+"  --dkms-regex       print the BUILD_EXCLUSIVE_KERNEL value for dkms.conf\n"
+"\n"
+"Options:\n"
+"  --series-file FILE   read the list of series from FILE\n"
+"  --modules-root DIR   where --hook looks for installed kernels\n"
+"  -h, --help           show this help and exit\n"
+"  -V, --version        show the version and exit\n"
+"\n"
+"Files:\n"
+"  /usr/src/macbook91-wireless-VERSION/KERNEL-SERIES   the list (default)\n"
+"  /usr/lib/modules                                    kernels (default)\n"
+"\n"
+"Exit status:\n"
+"  0  done; for --kernel, RELEASE is of a shipped series\n"
+"  1  --kernel: RELEASE is of another series (the explanation is on stdout)\n"
+"  2  invalid usage, or no readable list of series\n"
+"\n"
+"Docs and bug reports: %s\n"
+msgstr ""
+"Aufruf: %s MODUS [--series-file DATEI] [--modules-root ORDNER]\n"
+"\n"
+"Sagen, für welche Linux-Kernel-Serien die gepatchten Treiber von\n"
+"macbook91-wireless gebaut werden und was bei anderen hilft. DKMS, der\n"
+"pacman-Hook, das Installationsskript und macbook91-wireless-verify fragen "
+"alle\n"
+"dieses Skript und können sich deshalb nicht widersprechen.\n"
+"\n"
+"Beispiele:\n"
+"  %s --list\n"
+"  %s --kernel \"$(uname -r)\"\n"
+"\n"
+"Modi (genau einer):\n"
+"  --list             die ausgelieferten Serien ausgeben, mit Leerzeichen\n"
+"  --kernel RELEASE   sagen, ob RELEASE zu einer ausgelieferten Serie gehört\n"
+"  --hook             auf stderr vor jedem installierten Kernel einer "
+"anderen\n"
+"                     Serie warnen (der pacman-Hook)\n"
+"  --dkms-regex       den Wert BUILD_EXCLUSIVE_KERNEL für dkms.conf ausgeben\n"
+"\n"
+"Optionen:\n"
+"  --series-file DATEI     die Liste der Serien aus DATEI lesen\n"
+"  --modules-root ORDNER   wo --hook nach installierten Kerneln sucht\n"
+"  -h, --help              diese Hilfe anzeigen\n"
+"  -V, --version           die Version anzeigen\n"
+"\n"
+"Dateien:\n"
+"  /usr/src/macbook91-wireless-VERSION/KERNEL-SERIES   die Liste (Vorgabe)\n"
+"  /usr/lib/modules                                    Kernel (Vorgabe)\n"
+"\n"
+"Exit-Status:\n"
+"  0  erledigt; bei --kernel gehört RELEASE zu einer ausgelieferten Serie\n"
+"  1  --kernel: RELEASE gehört zu einer anderen Serie (Erklärung auf stdout)\n"
+"  2  falscher Aufruf oder keine lesbare Liste der Serien\n"
+"\n"
+"Doku und Fehlermeldungen: %s\n"
+
+msgid "--kernel needs a kernel release"
+msgstr "--kernel braucht eine Kernel-Version"
+
+msgid "--series-file needs a file"
+msgstr "--series-file braucht eine Datei"
+
+msgid "--modules-root needs a directory"
+msgstr "--modules-root braucht einen Ordner"
+
+msgid "no mode given"
+msgstr "kein Modus angegeben"
+
+msgid "Use --list, --kernel RELEASE, --hook or --dkms-regex"
+msgstr "Nutze --list, --kernel RELEASE, --hook oder --dkms-regex"
+
+#, sh-printf-format
+msgid "cannot read the list of shipped series: %s"
+msgstr "die Liste der ausgelieferten Serien ist nicht lesbar: %s"
+
+#, sh-printf-format
+msgid "Pass another file with --series-file, or reinstall: %s"
+msgstr "Nenne mit --series-file eine andere Datei oder installiere neu: %s"
+
+#, sh-printf-format
+msgid "malformed series '%s' in %s"
+msgstr "fehlerhafte Serie '%s' in %s"
+
+msgid "Expected one X.Y per line"
+msgstr "Erwartet wird ein X.Y je Zeile"
+
+#, sh-printf-format
+msgid "%s lists no series"
+msgstr "%s nennt keine Serie"
+
+#, sh-printf-format
+msgid ""
+"kernel %s (Linux %s) is not a kernel series macbook91-wireless supports\n"
+"No patched driver is built for it: it runs the stock brcmfmac and\n"
+"hci_uart, without the suspend and firmware hang fixes of this package.\n"
+"Supported series: %s.\n"
+"Boot the LTS kernel (linux-cachyos-lts) for them, and update\n"
+"macbook91-wireless-dkms once it supports Linux %s.\n"
+msgstr ""
+"Kernel %s (Linux %s) gehört zu keiner Serie, die macbook91-wireless "
+"unterstützt\n"
+"Dafür wird kein gepatchter Treiber gebaut: Er läuft mit den "
+"Originaltreibern\n"
+"brcmfmac und hci_uart, ohne die Korrekturen für Suspend und Firmware-"
+"Hänger.\n"
+"Unterstützte Serien: %s.\n"
+"Starte für sie den LTS-Kernel (linux-cachyos-lts) und aktualisiere\n"
+"macbook91-wireless-dkms, sobald es Linux %s unterstützt.\n"
+
+msgid "of unknown series"
+msgstr "unbekannte Serie"
+
+msgid "this series"
+msgstr "diese Serie"
+
+#, sh-printf-format
+msgid "kernel %s is of Linux %s, a supported series (%s)"
+msgstr "Kernel %s gehört zu Linux %s, einer unterstützten Serie (%s)"
+
+msgid "warning:"
+msgstr "Warnung:"
+
+msgid "the running kernel is built with clang, which is not installed"
+msgstr "der laufende Kernel ist mit clang gebaut, das nicht installiert ist"
+
+msgid "DKMS cannot build the modules without it. Install the compiler with:"
+msgstr ""
+"Ohne clang kann DKMS die Module nicht bauen. Installiere den Compiler mit:"
+
+msgid "note:"
+msgstr "Hinweis:"
+
+msgid "reboot to use the patched drivers, or load them now"
+msgstr "starte neu, um die gepatchten Treiber zu nutzen, oder lade sie jetzt"
+
+msgid "(WLAN and Bluetooth drop for a few seconds):"
+msgstr "(WLAN und Bluetooth fallen kurz aus):"
+
+msgid "Then check, now or after the next reboot:"
+msgstr "Prüfe dann, jetzt oder nach dem nächsten Neustart:"
+
+msgid "installed"
+msgstr "installiert"

@@ -17,6 +17,9 @@
 #   make arch-pkg-dev    build of an unreleased tree: tracked files as they are
 #                        on disk, the pin replaced in the build copy only
 #   make test            tests/run-tests.sh (hermetic, no hardware)
+#   make pot             refresh the message templates in po/ and merge them into
+#                        the catalogs, after a text change
+#   make locale          compile the catalogs into locale/, for a checkout
 #
 # Packages are built in build/arch and copied to dist/. FETCH_ARGS overrides
 # the fetcher's options (default: none, i.e. the newest tag of every series
@@ -39,7 +42,7 @@ FETCH_ARGS ?=
 SRCDIR = $(DESTDIR)$(PREFIX)/src/$(MODNAME)-$(VERSION)
 
 .DEFAULT_GOAL := help
-.PHONY: help install dist srcinfo arch-pkg arch-pkg-dev test
+.PHONY: help install dist srcinfo arch-pkg arch-pkg-dev test pot locale
 
 help:
 	@printf '%s\n' \
@@ -52,6 +55,8 @@ help:
 	  '  arch-pkg       release build: the tarball must be the one the PKGBUILD pins' \
 	  '  arch-pkg-dev   build of an unreleased tree, the pin replaced in the build copy only' \
 	  '  test           run tests/run-tests.sh (no hardware, no root)' \
+	  '  pot            refresh the message templates and catalogs in po/' \
+	  '  locale         compile the catalogs into locale/ (a checkout)' \
 	  '' \
 	  'Variables:' \
 	  '  PREFIX=/usr   DESTDIR=   FETCH_ARGS=   MAKEPKG_FLAGS=' \
@@ -88,6 +93,14 @@ install:
 	install -Dm644 tools/macbook91-wireless-series.hook \
 		"$(DESTDIR)$(PREFIX)/share/libalpm/hooks/71-macbook91-wireless-series.hook"
 	install -Dm644 README.md "$(DESTDIR)$(PREFIX)/share/doc/$(NAME)/README.md"
+	install -Dm644 README.de.md "$(DESTDIR)$(PREFIX)/share/doc/$(NAME)/README.de.md"
+	# The translated messages of the verifier, kernel-series and the install
+	# scriptlet: one catalog per po/<lang>.po.
+	for po in po/*.po; do \
+		lang=$$(basename "$$po" .po); \
+		install -dm755 "$(DESTDIR)$(PREFIX)/share/locale/$$lang/LC_MESSAGES" && \
+		msgfmt --check -o "$(DESTDIR)$(PREFIX)/share/locale/$$lang/LC_MESSAGES/$(MODNAME).mo" "$$po" || exit 1; \
+	done
 	install -Dm644 LICENSES/ISC "$(DESTDIR)$(PREFIX)/share/licenses/$(NAME)/ISC"
 	install -Dm644 LICENSES/MIT "$(DESTDIR)$(PREFIX)/share/licenses/$(NAME)/MIT"
 
@@ -103,6 +116,22 @@ srcinfo:
 
 test:
 	tests/run-tests.sh
+
+# A checkout finds its catalogs in locale/ next to tools/ (gitignored).
+locale:
+	for po in po/*.po; do \
+		lang=$$(basename "$$po" .po); \
+		mkdir -p "locale/$$lang/LC_MESSAGES" && \
+		msgfmt --check -o "locale/$$lang/LC_MESSAGES/$(MODNAME).mo" "$$po" || exit 1; \
+	done
+	for po in po/mkdist/*.po; do \
+		lang=$$(basename "$$po" .po); \
+		mkdir -p "locale/$$lang/LC_MESSAGES" && \
+		msgfmt --check -o "locale/$$lang/LC_MESSAGES/macbook91-mkdist.mo" "$$po" || exit 1; \
+	done
+
+pot:
+	sh packaging/update-po.sh
 
 # The release build. The tarball holds no PKGBUILD, so pinning its checksum
 # there does not change the tarball.

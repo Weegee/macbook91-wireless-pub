@@ -1,0 +1,146 @@
+# German translation of packaging/mkdist.py.
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Weegee
+msgid ""
+msgstr ""
+"Project-Id-Version: macbook91-wireless\n"
+"Report-Msgid-Bugs-To: https://github.com/Weegee/macbook91-wireless-pub\n"
+"POT-Creation-Date: 2026-12-07 21:35+0100\n"
+"PO-Revision-Date: 2026-12-07 21:31+0100\n"
+"Last-Translator: Claude\n"
+"Language-Team: German\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, python-brace-format
+msgid ""
+"Usage: {prog} [OPTIONS]\n"
+"\n"
+"Build the source tarball of {name}\n"
+"byte-reproducibly. It is the file packaging/arch/PKGBUILD pins by its "
+"sha256.\n"
+"\n"
+"Examples:\n"
+"  python3 packaging/mkdist.py\n"
+"  python3 packaging/mkdist.py --allow-dirty --out /tmp/dist\n"
+"\n"
+"Options:\n"
+"  --allow-dirty   accept tracked files with uncommitted changes "
+"(development\n"
+"                  builds; a release is built from a committed tree)\n"
+"  --out DIR       write the tarball into DIR (default dist/)\n"
+"  -h, --help      show this help and exit\n"
+"  -V, --version   show the version and exit\n"
+"\n"
+"Files:\n"
+"  dist/{name}-VERSION.tar          the tarball\n"
+"  dist/{name}-VERSION.tar.sha256   its checksum\n"
+"\n"
+"Exit status:\n"
+"  0  written; stdout has \"SHA256  path\"\n"
+"  1  refused or failed: uncommitted changes, module tree not assembled,\n"
+"     unexpected files\n"
+"  2  invalid usage\n"
+"\n"
+"Docs and bug reports: {url}\n"
+msgstr ""
+"Aufruf: {prog} [OPTIONEN]\n"
+"\n"
+"Das Quellarchiv von {name} byte-genau\n"
+"reproduzierbar bauen. Seine sha256 steht fest in packaging/arch/PKGBUILD.\n"
+"\n"
+"Beispiele:\n"
+"  python3 packaging/mkdist.py\n"
+"  python3 packaging/mkdist.py --allow-dirty --out /tmp/dist\n"
+"\n"
+"Optionen:\n"
+"  --allow-dirty   Dateien mit nicht committeten Änderungen zulassen\n"
+"                  (Entwicklungsbau; ein Release braucht einen sauberen "
+"Stand)\n"
+"  --out DIR       das Archiv nach DIR schreiben (Vorgabe dist/)\n"
+"  -h, --help      diese Hilfe anzeigen\n"
+"  -V, --version   die Version anzeigen\n"
+"\n"
+"Dateien:\n"
+"  dist/{name}-VERSION.tar          das Archiv\n"
+"  dist/{name}-VERSION.tar.sha256   seine Prüfsumme\n"
+"\n"
+"Exit-Status:\n"
+"  0  geschrieben; auf stdout steht \"SHA256  Pfad\"\n"
+"  1  abgelehnt oder fehlgeschlagen: nicht committete Änderungen, Modulbaum\n"
+"     nicht zusammengestellt, unerwartete Dateien\n"
+"  2  falscher Aufruf\n"
+"\n"
+"Doku und Fehlermeldungen: {url}\n"
+
+msgid "error:"
+msgstr "Fehler:"
+
+#, python-brace-format
+msgid "{names} and {count} more"
+msgstr "{names} und {count} weitere"
+
+#, python-brace-format
+msgid "Run '{prog} --help' for usage"
+msgstr "Mehr dazu: '{prog} --help'"
+
+#, python-brace-format
+msgid "License: {license}"
+msgstr "Lizenz: {license}"
+
+msgid "the working tree has uncommitted changes"
+msgstr "der Arbeitsbaum hat nicht committete Änderungen"
+
+msgid "Commit them, or build a development tarball with --allow-dirty"
+msgstr "Committe sie oder baue mit --allow-dirty ein Entwicklungsarchiv"
+
+msgid "the module tree is not assembled"
+msgstr "der Modulbaum ist nicht zusammengestellt"
+
+#, python-brace-format
+msgid "Assemble it with: {command}"
+msgstr "Zusammenstellen mit: {command}"
+
+#, python-brace-format
+msgid "{count} file listed in UPSTREAM.sha256 missing: {names}"
+msgid_plural "{count} files listed in UPSTREAM.sha256 missing: {names}"
+msgstr[0] "{count} Datei aus UPSTREAM.sha256 fehlt: {names}"
+msgstr[1] "{count} Dateien aus UPSTREAM.sha256 fehlen: {names}"
+
+#, python-brace-format
+msgid "Assemble the tree again with: {command}"
+msgstr "Neu zusammenstellen mit: {command}"
+
+#, python-brace-format
+msgid "unexpected files in the module tree: {names}"
+msgstr "unerwartete Dateien im Modulbaum: {names}"
+
+msgid "Remove them, or track them with git add if they belong to the package"
+msgstr "Entferne sie oder nimm sie mit git add auf, wenn sie zum Paket gehören"
+
+#, python-brace-format
+msgid "{name} is not tracked"
+msgstr "{name} ist nicht in Git"
+
+#, python-brace-format
+msgid "Track it with: {command}"
+msgstr "Aufnehmen mit: {command}"
+
+#, python-brace-format
+msgid "wrote {target} ({count} file) and {checksum}"
+msgid_plural "wrote {target} ({count} files) and {checksum}"
+msgstr[0] "{target} ({count} Datei) und {checksum} geschrieben"
+msgstr[1] "{target} ({count} Dateien) und {checksum} geschrieben"
+
+msgid "cancelled"
+msgstr "abgebrochen"
+
+#, python-brace-format
+msgid "git failed: {command}"
+msgstr "git fehlgeschlagen: {command}"
+
+msgid "Run it from the repository"
+msgstr "Führe es im Repository aus"

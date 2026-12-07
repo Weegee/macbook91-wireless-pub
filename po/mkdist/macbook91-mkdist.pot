@@ -1,0 +1,120 @@
+# Message template of packaging/mkdist.py.
+# SPDX-License-Identifier: GPL-3.0-or-later
+# This file is distributed under the same license as the macbook91-wireless package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: macbook91-wireless\n"
+"Report-Msgid-Bugs-To: https://github.com/Weegee/macbook91-wireless-pub\n"
+"POT-Creation-Date: 2026-12-07 21:35+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#, python-brace-format
+msgid ""
+"Usage: {prog} [OPTIONS]\n"
+"\n"
+"Build the source tarball of {name}\n"
+"byte-reproducibly. It is the file packaging/arch/PKGBUILD pins by its "
+"sha256.\n"
+"\n"
+"Examples:\n"
+"  python3 packaging/mkdist.py\n"
+"  python3 packaging/mkdist.py --allow-dirty --out /tmp/dist\n"
+"\n"
+"Options:\n"
+"  --allow-dirty   accept tracked files with uncommitted changes "
+"(development\n"
+"                  builds; a release is built from a committed tree)\n"
+"  --out DIR       write the tarball into DIR (default dist/)\n"
+"  -h, --help      show this help and exit\n"
+"  -V, --version   show the version and exit\n"
+"\n"
+"Files:\n"
+"  dist/{name}-VERSION.tar          the tarball\n"
+"  dist/{name}-VERSION.tar.sha256   its checksum\n"
+"\n"
+"Exit status:\n"
+"  0  written; stdout has \"SHA256  path\"\n"
+"  1  refused or failed: uncommitted changes, module tree not assembled,\n"
+"     unexpected files\n"
+"  2  invalid usage\n"
+"\n"
+"Docs and bug reports: {url}\n"
+msgstr ""
+
+msgid "error:"
+msgstr ""
+
+#, python-brace-format
+msgid "{names} and {count} more"
+msgstr ""
+
+#, python-brace-format
+msgid "Run '{prog} --help' for usage"
+msgstr ""
+
+#, python-brace-format
+msgid "License: {license}"
+msgstr ""
+
+msgid "the working tree has uncommitted changes"
+msgstr ""
+
+msgid "Commit them, or build a development tarball with --allow-dirty"
+msgstr ""
+
+msgid "the module tree is not assembled"
+msgstr ""
+
+#, python-brace-format
+msgid "Assemble it with: {command}"
+msgstr ""
+
+#, python-brace-format
+msgid "{count} file listed in UPSTREAM.sha256 missing: {names}"
+msgid_plural "{count} files listed in UPSTREAM.sha256 missing: {names}"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-brace-format
+msgid "Assemble the tree again with: {command}"
+msgstr ""
+
+#, python-brace-format
+msgid "unexpected files in the module tree: {names}"
+msgstr ""
+
+msgid "Remove them, or track them with git add if they belong to the package"
+msgstr ""
+
+#, python-brace-format
+msgid "{name} is not tracked"
+msgstr ""
+
+#, python-brace-format
+msgid "Track it with: {command}"
+msgstr ""
+
+#, python-brace-format
+msgid "wrote {target} ({count} file) and {checksum}"
+msgid_plural "wrote {target} ({count} files) and {checksum}"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "cancelled"
+msgstr ""
+
+#, python-brace-format
+msgid "git failed: {command}"
+msgstr ""
+
+msgid "Run it from the repository"
+msgstr ""

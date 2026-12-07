@@ -21,6 +21,9 @@ ok() { printf 'ok    %s\n' "$*"; oks=$((oks + 1)); }
 bad() { printf 'FAIL  %s\n' "$*"; fails=$((fails + 1)); }
 skip() { printf 'skip  %s\n' "$*"; skips=$((skips + 1)); }
 cd "$ROOT" || exit 1
+# The checks read the English texts; section 8 sets the German locale itself.
+export LC_ALL=C LANGUAGE=
+unset TEXTDOMAINDIR
 
 # The checks cover the files of the public tree. A top-level directory named
 # "private", if one exists, is not part of it.
@@ -587,7 +590,7 @@ else
 	skip "verify colour: script (util-linux) not found"
 fi
 # ERF-3: the hints of the verifier are commands that can be copied.
-if grep -qF 'missing; install it with: sudo pacman -S linux-firmware-broadcom' tools/macbook91-wireless-verify &&
+if grep -F 'missing; install it with: %s' tools/macbook91-wireless-verify | grep -F "'sudo pacman -S linux-firmware-broadcom'" >/dev/null &&
 	grep -qF 'sudo dkms install macbook91-wireless/$pkgver -k $running' tools/macbook91-wireless-verify; then
 	ok "verify hints name the command (firmware package, dkms install)"
 else
@@ -628,6 +631,41 @@ while IFS= read -r -d '' f; do
 done < <(tracked -- . ':!release' ':!diag' ':!patches' ':!LICENSE' ':!LICENSES' \
 	':!*.md' ':!*.json' ':!docs/entwicklung/ansichten' ':!VERSION' ':!packaging/arch/.SRCINFO' ':![.]claude/*')
 [ -z "$lic" ] && ok "license texts, PKGBUILD licenses and SPDX lines match the mapping" || bad "licenses:$lic"
+
+# 8. Translations ------------------------------------------------------------
+# The catalogs compile, cover every text of the sources, and German is used
+# when the locale asks for it. Commands and options stay English.
+if command -v msgfmt >/dev/null && command -v xgettext >/dev/null; then
+	mkdir -p "$TMP/i18n/po/mkdist" "$TMP/i18n/tools" "$TMP/i18n/packaging/arch"
+	cp tools/macbook91-wireless-verify tools/kernel-series "$TMP/i18n/tools/"
+	cp packaging/arch/macbook91-wireless.install "$TMP/i18n/packaging/arch/"
+	cp packaging/mkdist.py packaging/update-po.sh "$TMP/i18n/packaging/"
+	if (cd "$TMP/i18n" && sh packaging/update-po.sh) >"$TMP/i18n.log" 2>&1; then
+		i18n=""
+		for c in "po/de.po po/macbook91-wireless.pot" "po/mkdist/de.po po/mkdist/macbook91-mkdist.pot"; do
+			read -r po pot <<<"$c"
+			msgfmt --check -o /dev/null "$po" 2>/dev/null || i18n+=" $po:msgfmt"
+			msgcmp "$po" "$TMP/i18n/$pot" >/dev/null 2>&1 || i18n+=" $po:missing-or-unused-entries(run-make-pot)"
+		done
+		[ -z "$i18n" ] && ok "message catalogs compile and cover every text" || bad "message catalogs:$i18n"
+	else
+		bad "update-po.sh: $(tail -n1 "$TMP/i18n.log")"
+	fi
+	if locale -a 2>/dev/null | grep -ix 'de_DE\.utf-\?8' >/dev/null; then
+		mkdir -p "$TMP/mo/de/LC_MESSAGES"
+		msgfmt -o "$TMP/mo/de/LC_MESSAGES/macbook91-wireless.mo" po/de.po
+		o=$(TEXTDOMAINDIR="$TMP/mo" LC_ALL=de_DE.UTF-8 bash tools/macbook91-wireless-verify --bogus 2>&1); rc=$?
+		if [ "$rc" = 2 ] && [[ $o == "macbook91-wireless-verify: Fehler: unbekannte Option: --bogus"* ]]; then
+			ok "German locale: German message, same option and exit status"
+		else
+			bad "German locale: exit $rc, $(head -n1 <<<"$o")"
+		fi
+	else
+		skip "German locale: de_DE.UTF-8 not generated"
+	fi
+else
+	skip "message catalogs: gettext tools not found"
+fi
 
 echo
 printf '%s ok, %s failed, %s skipped\n' "$oks" "$fails" "$skips"

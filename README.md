@@ -7,8 +7,7 @@ package of patched in-tree drivers (`brcmfmac`, `hci_uart`) for Arch-family
 distributions. On any other machine the modules keep the behaviour of the
 upstream drivers, apart from the levels of some log messages.
 
-<!-- Abweichung von DSP-1: the documentation is English, the project language; the rules
-for German wording (Du or infinitive) do not apply, the structure rules do. -->
+Auf Deutsch: [README.de.md](README.de.md)
 
 ## Use
 

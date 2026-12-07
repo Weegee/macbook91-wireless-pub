@@ -41,26 +41,38 @@ MODULES_ROOT=/usr/lib/modules
 MODE=''
 REL=''
 
+# Texts are translatable (catalog po/de.po, `make pot` after a text change):
+# _ is a plain text, tf a printf format, tn N SINGULAR PLURAL ARGS a plural.
+# Without gettext or a catalog the English source text stays. A checkout finds
+# the catalogs that `make locale` compiles into locale/.
+if [ -z "${TEXTDOMAINDIR-}" ]; then
+	TEXTDOMAINDIR=/usr/share/locale
+	[ ! -e "$(dirname "$0")/../locale/de/LC_MESSAGES/macbook91-wireless.mo" ] ||
+		TEXTDOMAINDIR=$(dirname "$0")/../locale
+fi
+export TEXTDOMAINDIR
+_() { gettext -d macbook91-wireless -- "$1" 2>/dev/null || printf '%s' "$1"; }
+tf() { local f; f=$(_ "$1" && printf x); f=${f%x}; shift; printf -- "$f" "$@"; }
+
 # Messages on stderr (KAN-1, FEH-2): "prog: error: text", hints indented.
-err() { printf '%s: error: %s\n' "$PROG" "$1" >&2; shift; [ $# -eq 0 ] || printf '  %s\n' "$@" >&2; }
+err() { printf '%s: %s %s\n' "$PROG" "$(_ 'error:')" "$1" >&2; shift; [ $# -eq 0 ] || printf '  %s\n' "$@" >&2; }
 die() { err "$@"; exit 2; }
 usage_error() {
 	err "$@"
-	printf 'Usage: %s MODE [OPTIONS]\nRun '"'"'%s --help'"'"' for more\n' "$PROG" "$PROG" >&2
+	printf '%s\n' "$(tf 'Usage: %s MODE [OPTIONS]' "$PROG")" "$(tf "Run '%s --help' for more" "$PROG")" >&2
 	exit 2
 }
 
 usage() {
-	cat <<USAGE
-Usage: $PROG MODE [--series-file FILE] [--modules-root DIR]
+	tf 'Usage: %s MODE [--series-file FILE] [--modules-root DIR]
 
 Say which Linux kernel series the patched macbook91-wireless drivers are built
 for, and what to do on any other. DKMS, the pacman hook, the install scriptlet
 and macbook91-wireless-verify all ask this script, so they cannot disagree.
 
 Examples:
-  $PROG --list
-  $PROG --kernel "\$(uname -r)"
+  %s --list
+  %s --kernel "$(uname -r)"
 
 Modes (exactly one):
   --list             print the shipped series, space-separated
@@ -84,15 +96,15 @@ Exit status:
   1  --kernel: RELEASE is of another series (the explanation is on stdout)
   2  invalid usage, or no readable list of series
 
-Docs and bug reports: $HOMEPAGE
-USAGE
+Docs and bug reports: %s
+' "$PROG" "$PROG" "$PROG" "$HOMEPAGE"
 }
 
 # -h, --help and -V, --version win over everything else on the line (HIL-1).
 for a in "$@"; do
 	case $a in
 		-h|--help) usage; exit 0 ;;
-		-V|--version) printf '%s (macbook91-wireless-dkms) %s\nLicense: GPL-3.0-or-later\n' "$PROG" "$VERSION"; exit 0 ;;
+		-V|--version) printf '%s (macbook91-wireless-dkms) %s\n%s\n' "$PROG" "$VERSION" "$(tf 'License: %s' GPL-3.0-or-later)"; exit 0 ;;
 	esac
 done
 
@@ -100,30 +112,30 @@ while [ $# -gt 0 ]; do
 	case "$1" in
 		--list|--hook|--dkms-regex) MODE=${1#--}; shift ;;
 		--kernel)
-			[ $# -ge 2 ] || usage_error "--kernel needs a kernel release"
+			[ $# -ge 2 ] || usage_error "$(_ '--kernel needs a kernel release')"
 			MODE=kernel; REL=$2; shift 2 ;;
 		--series-file)
-			[ $# -ge 2 ] || usage_error "--series-file needs a file"
+			[ $# -ge 2 ] || usage_error "$(_ '--series-file needs a file')"
 			SERIES_FILE=$2; shift 2 ;;
 		--modules-root)
-			[ $# -ge 2 ] || usage_error "--modules-root needs a directory"
+			[ $# -ge 2 ] || usage_error "$(_ '--modules-root needs a directory')"
 			MODULES_ROOT=$2; shift 2 ;;
-		-*) usage_error "unknown option: $1" ;;
-		*) usage_error "unexpected argument: $1" ;;
+		-*) usage_error "$(tf 'unknown option: %s' "$1")" ;;
+		*) usage_error "$(tf 'unexpected argument: %s' "$1")" ;;
 	esac
 done
-[ -n "$MODE" ] || usage_error "no mode given" "Use --list, --kernel RELEASE, --hook or --dkms-regex"
+[ -n "$MODE" ] || usage_error "$(_ 'no mode given')" "$(_ 'Use --list, --kernel RELEASE, --hook or --dkms-regex')"
 
 [ -r "$SERIES_FILE" ] ||
-	die "cannot read the list of shipped series: $SERIES_FILE" \
-		"Pass another file with --series-file, or reinstall: sudo pacman -S macbook91-wireless-dkms"
+	die "$(tf 'cannot read the list of shipped series: %s' "$SERIES_FILE")" \
+		"$(tf 'Pass another file with --series-file, or reinstall: %s' 'sudo pacman -S macbook91-wireless-dkms')"
 SERIES=()
 while read -r s; do
 	[ -n "$s" ] || continue
-	[[ $s =~ ^[0-9]+\.[0-9]+$ ]] || die "malformed series '$s' in $SERIES_FILE" "Expected one X.Y per line"
+	[[ $s =~ ^[0-9]+\.[0-9]+$ ]] || die "$(tf "malformed series '%s' in %s" "$s" "$SERIES_FILE")" "$(_ 'Expected one X.Y per line')"
 	SERIES+=("$s")
 done < "$SERIES_FILE"
-[ "${#SERIES[@]}" -gt 0 ] || die "$SERIES_FILE lists no series"
+[ "${#SERIES[@]}" -gt 0 ] || die "$(tf '%s lists no series' "$SERIES_FILE")"
 
 shipped() {  # RELEASE -> exit 0 when it belongs to a shipped series
 	local s
@@ -140,13 +152,14 @@ series_of() {  # RELEASE -> its X.Y, or nothing
 unsupported() {  # RELEASE -> the explanation, the same for hook, scriptlet and verifier
 	local ks
 	ks=$(series_of "$1")
-	printf 'kernel %s (Linux %s) is not a kernel series macbook91-wireless supports\n' \
-		"$1" "${ks:-of unknown series}"
-	printf 'No patched driver is built for it: it runs the stock brcmfmac and\n'
-	printf 'hci_uart, without the suspend and firmware hang fixes of this package.\n'
-	printf 'Supported series: %s.\n' "${SERIES[*]}"
-	printf 'Boot the LTS kernel (linux-cachyos-lts) for them, and update\n'
-	printf 'macbook91-wireless-dkms once it supports Linux %s.\n' "${ks:-this series}"
+	# The first line is the headline; translations keep it on one line.
+	tf 'kernel %s (Linux %s) is not a kernel series macbook91-wireless supports
+No patched driver is built for it: it runs the stock brcmfmac and
+hci_uart, without the suspend and firmware hang fixes of this package.
+Supported series: %s.
+Boot the LTS kernel (linux-cachyos-lts) for them, and update
+macbook91-wireless-dkms once it supports Linux %s.
+' "$1" "${ks:-$(_ 'of unknown series')}" "${SERIES[*]}" "${ks:-$(_ 'this series')}"
 }
 
 case "$MODE" in
@@ -160,8 +173,8 @@ case "$MODE" in
 		;;
 	kernel)
 		if shipped "$REL"; then
-			printf 'kernel %s is of Linux %s, a supported series (%s)\n' \
-				"$REL" "$(series_of "$REL")" "${SERIES[*]}"
+			printf '%s\n' "$(tf 'kernel %s is of Linux %s, a supported series (%s)' \
+				"$REL" "$(series_of "$REL")" "${SERIES[*]}")"
 			exit 0
 		fi
 		unsupported "$REL"
@@ -174,7 +187,7 @@ case "$MODE" in
 			[ -e "$d/vmlinuz" ] || continue
 			rel=$(basename "$d")
 			shipped "$rel" && continue
-			unsupported "$rel" | sed -e '1s/^/macbook91-wireless: warning: /' -e '2,$s/^/  /' >&2
+			unsupported "$rel" | sed -e "1s/^/macbook91-wireless: $(_ 'warning:') /" -e '2,$s/^/  /' >&2
 		done
 		;;
 esac
