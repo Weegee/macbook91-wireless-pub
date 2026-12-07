@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: macbook91-wireless\n"
 "Report-Msgid-Bugs-To: https://github.com/Weegee/macbook91-wireless-pub\n"
-"POT-Creation-Date: 2026-12-07 21:35+0100\n"
+"POT-Creation-Date: 2026-12-07 21:52+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE\n"
@@ -348,18 +348,21 @@ msgstr ""
 
 #, sh-printf-format
 msgid ""
+"kernel %s is not a kernel series macbook91-wireless supports\n"
+"No patched driver is built for it: it runs the stock brcmfmac and\n"
+"hci_uart, without the suspend and firmware hang fixes of this package.\n"
+"Supported series: %s.\n"
+"Boot the LTS kernel (linux-cachyos-lts) for them.\n"
+msgstr ""
+
+#, sh-printf-format
+msgid ""
 "kernel %s (Linux %s) is not a kernel series macbook91-wireless supports\n"
 "No patched driver is built for it: it runs the stock brcmfmac and\n"
 "hci_uart, without the suspend and firmware hang fixes of this package.\n"
 "Supported series: %s.\n"
 "Boot the LTS kernel (linux-cachyos-lts) for them, and update\n"
 "macbook91-wireless-dkms once it supports Linux %s.\n"
-msgstr ""
-
-msgid "of unknown series"
-msgstr ""
-
-msgid "this series"
 msgstr ""
 
 #, sh-printf-format

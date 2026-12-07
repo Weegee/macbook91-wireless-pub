@@ -153,13 +153,22 @@ unsupported() {  # RELEASE -> the explanation, the same for hook, scriptlet and 
 	local ks
 	ks=$(series_of "$1")
 	# The first line is the headline; translations keep it on one line.
+	if [ -z "$ks" ]; then
+		tf 'kernel %s is not a kernel series macbook91-wireless supports
+No patched driver is built for it: it runs the stock brcmfmac and
+hci_uart, without the suspend and firmware hang fixes of this package.
+Supported series: %s.
+Boot the LTS kernel (linux-cachyos-lts) for them.
+' "$1" "${SERIES[*]}"
+		return
+	fi
 	tf 'kernel %s (Linux %s) is not a kernel series macbook91-wireless supports
 No patched driver is built for it: it runs the stock brcmfmac and
 hci_uart, without the suspend and firmware hang fixes of this package.
 Supported series: %s.
 Boot the LTS kernel (linux-cachyos-lts) for them, and update
 macbook91-wireless-dkms once it supports Linux %s.
-' "$1" "${ks:-$(_ 'of unknown series')}" "${SERIES[*]}" "${ks:-$(_ 'this series')}"
+' "$1" "$ks" "${SERIES[*]}" "$ks"
 }
 
 case "$MODE" in

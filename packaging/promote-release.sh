@@ -29,17 +29,16 @@ ROOT="$(cd "$HERE/.." && pwd)"
 PROG=promote-release.sh
 
 usage() {
-	cat <<USAGE
-Usage: $PROG [--seal VERSION]
+	tf 'Usage: %s [--seal VERSION]
 
 Copy the built package into release/VERSION/ (scheme of macbook91-cs4208). It
-does not commit, tag, push or publish anything. In the maintainer's repository
-the private tests run first and the export guard checks, at the end, what the
-working tree would publish.
+does not commit, tag, push or publish anything. In the repository of the
+maintainer the private tests run first and the export guard checks, at the
+end, what the working tree would publish.
 
 Examples:
-  $PROG
-  $PROG --seal 20261026.02
+  %s
+  %s --seal 20261026.02
 
 Options:
   --seal VERSION   regenerate SHA256SUMS of release/VERSION after STATUS.txt,
@@ -60,8 +59,8 @@ Exit status:
   1  refused or failed: a check or a gate did not pass
   2  invalid usage
 
-Docs and bug reports: $HOMEPAGE
-USAGE
+Docs and bug reports: %s
+' "$PROG" "$PROG" "$PROG" "$HOMEPAGE"
 }
 
 . "$HERE/lib.sh"
@@ -75,13 +74,13 @@ SEALED=""
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--seal) need_value "$1" "$#"; SEALED=$2; shift 2 ;;
-	--) shift; [ $# -eq 0 ] || usage_error "unexpected argument: $1"; break ;;
-	-*) usage_error "unknown option: $1" ;;
-	*) usage_error "unexpected argument: $1" ;;
+	--) shift; [ $# -eq 0 ] || usage_error "$(tf 'unexpected argument: %s' "$1")"; break ;;
+	-*) usage_error "$(tf 'unknown option: %s' "$1")" ;;
+	*) usage_error "$(tf 'unexpected argument: %s' "$1")" ;;
 	esac
 done
 if [ -n "$SEALED" ] && [ ! -d "$ROOT/release/$SEALED" ]; then
-	die "no such release: release/$SEALED" "Releases there: $(cd "$ROOT/release" && printf '%s ' */ | sed 's|/||g; s/ $//')"
+	die "$(tf 'no such release: %s' "release/$SEALED")" "$(tf 'Releases there: %s' "$(cd "$ROOT/release" && printf '%s ' */ | sed 's|/||g; s/ $//')")"
 fi
 
 # What an interrupted or failed run leaves behind is removed: the scratch tree
@@ -102,8 +101,8 @@ private_tests() {
 	[ -d "$PRIV/tests" ] || return 0
 	for t in "$PRIV"/tests/run-*.sh; do
 		[ -e "$t" ] || continue
-		step "running private tests: $t"
-		bash "$t" || { err "private tests failed: $t" "Fix them, then run $PROG again"; return 1; }
+		step "$(tf 'running private tests: %s' "$t")"
+		bash "$t" || { err "$(tf 'private tests failed: %s' "$t")" "$(tf 'Fix them, then run %s again' "$PROG")"; return 1; }
 	done
 }
 # Exports a commit built from the working tree (tracked and new files that are not
@@ -113,29 +112,29 @@ guard_gate() {
 	local tree commit rc=0
 	[ -d "$PRIV/export" ] || return 0
 	[ -f "$PRIV/export/guard.sh" ] && [ -f "$PRIV/export/export-tree.sh" ] ||
-		{ err "$PRIV/export lacks guard.sh or export-tree.sh"; return 1; }
-	step "running the export guard over the working tree"
+		{ err "$(tf '%s lacks guard.sh or export-tree.sh' "$PRIV/export")"; return 1; }
+	step "$(_ 'running the export guard over the working tree')"
 	GUARD_TMP=$(mktemp -d "${TMPDIR:-/tmp}/promote-guard.XXXXXX")
 	GIT_INDEX_FILE="$GUARD_TMP/index" git -C "$ROOT" read-tree HEAD &&
 		GIT_INDEX_FILE="$GUARD_TMP/index" git -C "$ROOT" add -A -- . &&
 		tree=$(GIT_INDEX_FILE="$GUARD_TMP/index" git -C "$ROOT" write-tree) &&
 		commit=$(git -C "$ROOT" commit-tree -p HEAD -m "promote gate: working tree" "$tree") ||
-		{ err "cannot build the commit for the guard"; return 1; }
+		{ err "$(_ 'cannot build the commit for the guard')"; return 1; }
 	if ! bash "$PRIV/export/export-tree.sh" --conf "$PRIV/export" "$ROOT" "$GUARD_TMP/out" "$commit" >"$GUARD_TMP/export.log" 2>&1; then
-		err "the export for the guard failed, last lines of its log:"
+		err "$(_ 'the export for the guard failed, last lines of its log:')"
 		tail -n 5 "$GUARD_TMP/export.log" | sed 's/^/  /' >&2
 		return 1
 	fi
 	bash "$PRIV/export/guard.sh" --conf "$PRIV/export" --warn P tree "$GUARD_TMP/out" >"$GUARD_TMP/hits.tsv" 2>"$GUARD_TMP/guard.err" || rc=$?
 	if [ "$rc" != 0 ]; then
-		err "the guard found hits in what would be published" \
-			"MAC, UUID, IP, SSID, e-mail and serial values are masked, other text such as a host name is shown:"
+		err "$(_ 'the guard found hits in what would be published')" \
+			"$(_ 'MAC, UUID, IP, SSID, e-mail and serial values are masked, other text such as a host name is shown:')"
 		head -n 40 "$GUARD_TMP/hits.tsv" | sed 's/^/  /' >&2
 		tail -n 1 "$GUARD_TMP/guard.err" | sed 's/^/  /' >&2
-		printf '  Fix them before committing; %s --seal VERSION runs the guard again\n' "$PROG" >&2
+		printf '  %s\n' "$(tf 'Fix them before committing; %s runs the guard again' "$PROG --seal VERSION")" >&2
 		return 1
 	fi
-	step "export $(tail -n 1 "$GUARD_TMP/guard.err")"
+	step "export $(tail -n 1 "$GUARD_TMP/guard.err")"  # the guard's own line
 }
 private_tests
 
@@ -147,9 +146,9 @@ seal() { # seal DIR
 	for f in "$1"/*.tar; do
 		[ -e "$f" ] && { src=$(basename "$f"); break; }
 	done
-	[ -n "$src" ] || { err "no source tarball in $1" "Promote a built package first: $PROG"; return 1; }
+	[ -n "$src" ] || { err "$(tf 'no source tarball in %s' "$1")" "$(tf 'Promote a built package first: %s' "$PROG")"; return 1; }
 	(cd "$1" && sha256sum -- $TRACKED_FILES "$src" > SHA256SUMS)
-	step "sealed $1/SHA256SUMS over: $TRACKED_FILES $src"
+	step "$(tf 'sealed %s over: %s' "$1/SHA256SUMS" "$TRACKED_FILES $src")"
 }
 
 if [ -n "$SEALED" ]; then
@@ -170,26 +169,26 @@ SRCTAR="$ROOT/dist/${PKGNAME}-${PKGVER}.tar"
 
 # 1. release/<ver>/ is promoted, immutable history - never overwritten.
 if [ -e "$DEST" ]; then
-	die "release/$PKGVER already exists" \
-		"Release history is not overwritten. Raise pkgver in packaging/arch/PKGBUILD for a new release," \
-		"or regenerate its checksums: $PROG --seal $PKGVER"
+	die "$(tf '%s already exists' "release/$PKGVER")" \
+		"$(_ 'Release history is not overwritten. Raise pkgver in packaging/arch/PKGBUILD for a new release,')" \
+		"$(tf 'or regenerate its checksums: %s' "$PROG --seal $PKGVER")"
 fi
 
 # 2. .SRCINFO must actually match the PKGBUILD being promoted.
 GENERATED_SRCINFO="$(cd "$ARCH" && makepkg --printsrcinfo)"
 if ! diff -q <(printf '%s\n' "$GENERATED_SRCINFO") "$ARCH/.SRCINFO" >/dev/null 2>&1; then
-	die "makepkg --printsrcinfo differs from $ARCH/.SRCINFO" "Run: make srcinfo"
+	die "$(tf 'makepkg --printsrcinfo differs from %s' "$ARCH/.SRCINFO")" "$(tf 'Run: %s' 'make srcinfo')"
 fi
 
 # 3. the built package for this exact version must already exist.
 if [ ! -e "$PKGFILE" ]; then
-	die "$PKGFILE does not exist" "Build it first: make arch-pkg"
+	die "$(tf '%s does not exist' "$PKGFILE")" "$(tf 'Build it first: %s' 'make arch-pkg')"
 fi
 
 # 3b. ...from the tarball the PKGBUILD pins, not from some other build.
 PINNED=$(sed -n "s/^sha256sums=('\([0-9a-f]*\)').*/\1/p" "$ARCH/PKGBUILD")
 if [ ! -e "$SRCTAR" ] || [ "$(sha256sum "$SRCTAR" | cut -d' ' -f1)" != "$PINNED" ]; then
-	die "$SRCTAR is missing or does not match the sha256sums of the PKGBUILD" "Run: make arch-pkg"
+	die "$(tf '%s is missing or does not match the sha256sums of the PKGBUILD' "$SRCTAR")" "$(tf 'Run: %s' 'make arch-pkg')"
 fi
 
 install -dm755 "$DEST"
@@ -236,12 +235,12 @@ prune_old_releases() {
 			continue
 		fi
 		rm -rf "${ROOT:?}/release/$v"
-		step "pruned release/$v (kept the $keep newest)"
+		step "$(tf 'pruned %s (kept the %d newest)' "release/$v" "$keep")"
 	done < <(printf '%s\n' "${vers[@]}" | sort -V -r)
 }
 prune_old_releases
 
-guard_gate || { note "release/$PKGVER stays in place for inspection"; exit 1; }
-step "promoted $PKGNAME $PKGVER-$PKGREL to release/$PKGVER"
-note "fill in release/$PKGVER/STATUS.txt, then re-seal the checksums it is part of:" \
+guard_gate || { note "$(tf '%s stays in place for inspection' "release/$PKGVER")"; exit 1; }
+step "$(tf 'promoted %s to %s' "$PKGNAME $PKGVER-$PKGREL" "release/$PKGVER")"
+note "$(tf 'fill in %s, then re-seal the checksums it is part of:' "release/$PKGVER/STATUS.txt")" \
 	"$HERE/promote-release.sh --seal $PKGVER"

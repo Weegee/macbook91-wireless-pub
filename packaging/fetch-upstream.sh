@@ -69,18 +69,17 @@ OPT_TIMEOUT=120
 OPT_SOURCE=auto
 
 usage() {
-	cat <<USAGE
-Usage: $PROG [OPTIONS]
+	tf 'Usage: %s [OPTIONS]
 
 Assemble the kernel half of src/macbook91-wireless from the stable tree on
 git.kernel.org, locked by packaging/upstream.lock; the GitHub mirror gregkh/linux
 takes over when git.kernel.org does not answer. Runs at package build time.
 
 Examples:
-  $PROG
-  $PROG --tag v7.3 --offline
-  $PROG --source github
-  $PROG --update-derived
+  %s
+  %s --tag v7.3 --offline
+  %s --source github
+  %s --update-derived
 
 Options:
   --tag vX.Y.Z        assemble this stable tag; repeat for several series
@@ -106,8 +105,8 @@ Exit status:
   1  failed: download, hash mismatch, a patch that does not apply
   2  invalid usage
 
-Docs and bug reports: $HOMEPAGE
-USAGE
+Docs and bug reports: %s
+' "$PROG" "$PROG" "$PROG" "$PROG" "$PROG" "$HOMEPAGE"
 }
 
 . "$HERE/lib.sh"
@@ -118,33 +117,33 @@ while [ $# -gt 0 ]; do
 	--tag)
 		need_value "$1" "$#"
 		[[ $2 =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] ||
-			usage_error "not a stable tag: $2" "Use a tag like v6.18.55 or v7.3"
+			usage_error "$(tf 'not a stable tag: %s' "$2")" "$(_ 'Use a tag like v6.18.55 or v7.3')"
 		OPT_TAGS+=("$2"); shift 2 ;;
 	--dest) need_value "$1" "$#"; DEST="$(realpath -m "$2")"; shift 2 ;;
 	--cache) need_value "$1" "$#"; CACHE="$(realpath -m "$2")"; shift 2 ;;
 	--timeout)
 		need_value "$1" "$#"; need_number "$1" "$2"
-		[ "$2" -gt 0 ] || usage_error "--timeout must be at least 1 second"
+		[ "$2" -gt 0 ] || usage_error "$(_ '--timeout must be at least 1 second')"
 		OPT_TIMEOUT=$2; shift 2 ;;
 	--source)
 		need_value "$1" "$#"
 		case $2 in
 		auto|kernel.org|github) OPT_SOURCE=$2 ;;
-		*) usage_error "unknown source: $2" "Use auto, kernel.org or github" ;;
+		*) usage_error "$(tf 'unknown source: %s' "$2")" "$(_ 'Use auto, kernel.org or github')" ;;
 		esac
 		shift 2 ;;
 	--offline) OPT_OFFLINE=1; shift ;;
 	--accept-new) OPT_ACCEPT_NEW=1; shift ;;
 	--update-derived) OPT_UPDATE_DERIVED=1; shift ;;
-	--) shift; [ $# -eq 0 ] || usage_error "unexpected argument: $1"; break ;;
-	-*) usage_error "unknown option: $1" ;;
-	*) usage_error "unexpected argument: $1" ;;
+	--) shift; [ $# -eq 0 ] || usage_error "$(tf 'unexpected argument: %s' "$1")"; break ;;
+	-*) usage_error "$(tf 'unknown option: %s' "$1")" ;;
+	*) usage_error "$(tf 'unexpected argument: %s' "$1")" ;;
 	esac
 done
 
 series_of() { # series_of TAG: X.Y of vX.Y[.Z]
 	[[ "$1" =~ ^v([0-9]+)\.([0-9]+)(\.[0-9]+)?$ ]] ||
-		die "upstream.lock holds a tag that is not a stable tag: $1" "Fix packaging/upstream.lock"
+		die "$(tf 'upstream.lock holds a tag that is not a stable tag: %s' "$1")" "$(tf 'Fix %s' packaging/upstream.lock)"
 	printf '%s.%s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
 }
 
@@ -156,20 +155,20 @@ if [ "${#TAGS[@]}" -eq 0 ]; then
 		newest["$(series_of "$t")"]="$t"
 	done < <(awk '$1 ~ /^v[0-9]/ {print $1}' "$LOCK" | sort -uV)
 	for s in "${!newest[@]}"; do TAGS+=("${newest[$s]}"); done
-	[ "${#TAGS[@]}" -gt 0 ] || die "upstream.lock records no tag" "Pass one with --tag"
+	[ "${#TAGS[@]}" -gt 0 ] || die "$(_ 'upstream.lock records no tag')" "$(_ 'Pass one with --tag')"
 fi
 declare -A SERIES_TAG=()
 for t in "${TAGS[@]}"; do
 	s="$(series_of "$t")"
 	[ -z "${SERIES_TAG[$s]:-}" ] ||
-		usage_error "two tags for Linux $s: ${SERIES_TAG[$s]} and $t" "Name one tag per series"
+		usage_error "$(tf 'two tags for Linux %s: %s and %s' "$s" "${SERIES_TAG[$s]}" "$t")" "$(_ 'Name one tag per series')"
 	SERIES_TAG[$s]="$t"
 done
 PATCHES="$ROOT/patches"
-ls "$PATCHES"/*.patch >/dev/null 2>&1 || die "no patches in $PATCHES"
+ls "$PATCHES"/*.patch >/dev/null 2>&1 || die "$(tf 'no patches in %s' "$PATCHES")"
 
 mapfile -t FILES < <(sed -e 's/#.*//' -e 's/[[:space:]]*$//' "$LIST" | grep -v '^$')
-[ "${#FILES[@]}" -gt 0 ] || die "files.list is empty"
+[ "${#FILES[@]}" -gt 0 ] || die "$(_ 'files.list is empty')"
 
 # Downloads still missing, counted first: a cold cache announces its size, and
 # --offline fails before anything is assembled (EIN-6, FOR-4).
@@ -179,19 +178,19 @@ for t in "${SERIES_TAG[@]}"; do
 	for f in "${FILES[@]}"; do
 		[ -s "$CACHE/$t/$f" ] && continue
 		MISSING=$((MISSING + 1))
-		[ -n "$FIRST_MISSING" ] || FIRST_MISSING="$f is not cached for $t"
+		[ -n "$FIRST_MISSING" ] || FIRST_MISSING=$(tf '%s is not cached for %s and --offline was given' "$f" "$t")
 	done
 done
 DOWNLOADED=0
 if [ "$MISSING" -gt 0 ]; then
 	[ "$OPT_OFFLINE" = 0 ] ||
-		die "$FIRST_MISSING and --offline was given" \
-			"Missing in total: $(plural "$MISSING" file files)" \
-			"Run without --offline to download them"
+		die "$FIRST_MISSING" \
+			"$(tf 'Missing files in total: %d' "$MISSING")" \
+			"$(_ 'Run without --offline to download them')"
 	if [ "$OPT_SOURCE" = github ]; then
-		step "downloading $(plural "$MISSING" file files) from the GitHub mirror gregkh/linux (Ctrl+C cancels)"
+		step "$(tn "$MISSING" 'downloading %d file from the GitHub mirror gregkh/linux (Ctrl+C cancels)' 'downloading %d files from the GitHub mirror gregkh/linux (Ctrl+C cancels)' "$MISSING")"
 	else
-		step "downloading $(plural "$MISSING" file files) from git.kernel.org (Ctrl+C cancels)"
+		step "$(tn "$MISSING" 'downloading %d file from git.kernel.org (Ctrl+C cancels)' 'downloading %d files from git.kernel.org (Ctrl+C cancels)' "$MISSING")"
 	fi
 fi
 
@@ -205,10 +204,10 @@ check() { # check TAG PATH FILE: the file's bytes against the lockfile
 	have="$(sha256sum "$3" | cut -d' ' -f1)"
 	if [ -z "$want" ]; then
 		[ "$OPT_ACCEPT_NEW" = 1 ] ||
-			die "$1 $2 is not in upstream.lock" "Review the tag, then run again with --accept-new"
+			die "$(tf '%s %s is not in upstream.lock' "$1" "$2")" "$(_ 'Review the tag, then run again with --accept-new')"
 		NEW+=("$(printf '%-9s  %s  %s' "$1" "$have" "$2")")
 	elif [ "$want" != "$have" ]; then
-		die "$1 $2 does not match upstream.lock" "sha256 is $have" "upstream.lock says $want"
+		die "$(tf '%s %s does not match upstream.lock' "$1" "$2")" "$(tf 'sha256 is %s' "$have")" "$(tf 'upstream.lock says %s' "$want")"
 	fi
 }
 
@@ -234,20 +233,20 @@ download() { # download TAG PATH OUTPUT: moves to the mirror in auto mode, dies 
 	[ "$rc" -ne 0 ] || return 0
 	rm -f "$out"
 	if [ "$SOURCE_NOW" = kernel.org ] && [ "$OPT_SOURCE" = auto ]; then
-		warn "git.kernel.org did not deliver $f (curl exit $rc); using the GitHub mirror gregkh/linux"
+		warn "$(tf 'git.kernel.org did not deliver %s (curl exit %d); using the GitHub mirror gregkh/linux' "$f" "$rc")"
 		SOURCE_NOW=github
 		rc=0
 		fetch_from github "$tag" "$f" "$out" || rc=$?
 		[ "$rc" -ne 0 ] || return 0
 		rm -f "$out"
-		tried="Tried git.kernel.org and the GitHub mirror gregkh/linux (last curl exit $rc)"
+		tried=$(tf 'Tried git.kernel.org and the GitHub mirror gregkh/linux (last curl exit %d)' "$rc")
 	elif [ "$SOURCE_NOW" = github ]; then
-		tried="Tried the GitHub mirror gregkh/linux (curl exit $rc)"
+		tried=$(tf 'Tried the GitHub mirror gregkh/linux (curl exit %d)' "$rc")
 	else
-		tried="Tried git.kernel.org (curl exit $rc); --source github uses the GitHub mirror"
+		tried=$(tf 'Tried git.kernel.org (curl exit %d); --source github uses the GitHub mirror' "$rc")
 	fi
-	die "download failed: $f at $tag" "$tried" \
-		"Check the network and run again; the files downloaded so far stay in $CACHE"
+	die "$(tf 'download failed: %s at %s' "$f" "$tag")" "$tried" \
+		"$(tf 'Check the network and run again; the files downloaded so far stay in %s' "$CACHE")"
 }
 
 # Assemble in a scratch tree and move it into place only when everything is
@@ -268,7 +267,7 @@ assemble() { # assemble SERIES TAG: WORK/series/SERIES, from the cache
 	for f in "${FILES[@]}"; do
 		c="$CACHE/$tag/$f"
 		if [ ! -s "$c" ]; then
-			[ "$OPT_OFFLINE" = 0 ] || die "$f is not cached for $tag and --offline was given"
+			[ "$OPT_OFFLINE" = 0 ] || die "$(tf '%s is not cached for %s and --offline was given' "$f" "$tag")"
 			mkdir -p "$(dirname "$c")"
 			PART="$c.part"
 			download "$tag" "$f" "$PART"
@@ -276,7 +275,7 @@ assemble() { # assemble SERIES TAG: WORK/series/SERIES, from the cache
 			PART=''
 			DOWNLOADED=$((DOWNLOADED + 1))
 			if [ $((DOWNLOADED % 25)) -eq 0 ] && [ "$DOWNLOADED" -lt "$MISSING" ]; then
-				step "downloaded $DOWNLOADED of $MISSING files"
+				step "$(tf 'downloaded files: %d of %d' "$DOWNLOADED" "$MISSING")"
 			fi
 		fi
 		check "$tag" "$f" "$c"
@@ -286,11 +285,11 @@ assemble() { # assemble SERIES TAG: WORK/series/SERIES, from the cache
 	done
 	for p in "$patches"/*.patch; do
 		patch -s -p1 -F0 -N --no-backup-if-mismatch -d "$K" -i "$p" ||
-			die "$(basename "$p") does not apply cleanly to $tag" \
-				"The patch set must apply to the tag of every series with patch -F0"
+			die "$(tf '%s does not apply cleanly to %s' "$(basename "$p")" "$tag")" \
+				"$(_ 'The patch set must apply to the tag of every series with patch -F0')"
 	done
 	if find "$K" \( -name '*.orig' -o -name '*.rej' \) | grep . >/dev/null; then
-		die "patch left .orig/.rej files"
+		die "$(_ 'patch left .orig/.rej files')"
 	fi
 	install -Dm644 "$OVERLAY/brcm80211.Kbuild" "$K/drivers/net/wireless/broadcom/brcm80211/Kbuild"
 	install -Dm644 "$OVERLAY/bluetooth.Kbuild" "$K/drivers/bluetooth/Kbuild"
@@ -308,11 +307,12 @@ assemble() { # assemble SERIES TAG: WORK/series/SERIES, from the cache
 		have="$(sha256sum "$out/UPSTREAM.sha256" | cut -d' ' -f1)"
 		awk -v t="$tag" -v h="$have" '$1 == t && $3 == "derived:tree" {sub($2, h)} {print}' \
 			"$LOCK" >"$WORK/lock" && cat "$WORK/lock" >"$LOCK"
-		note "derived:tree for $tag is now $have" \
-			"Review and commit it: git diff packaging/upstream.lock"
+		note "$(tf 'derived:tree for %s is now %s' "$tag" "$have")" \
+			"$(tf 'Review and commit it: %s' 'git diff packaging/upstream.lock')"
 	fi
 	check "$tag" derived:tree "$out/UPSTREAM.sha256"
-	step "assembled series $s from $tag with $(plural "$(find "$patches" -name '*.patch' | wc -l)" patch patches)"
+	c=$(find "$patches" -name '*.patch' | wc -l)
+	step "$(tn "$c" 'assembled series %s from %s with %d patch' 'assembled series %s from %s with %d patches' "$s" "$tag" "$c")"
 }
 
 mkdir -p "$WORK/series"
@@ -322,8 +322,8 @@ done
 
 if [ "${#NEW[@]}" -gt 0 ]; then
 	printf '%s\n' "${NEW[@]}" >>"$LOCK"
-	note "recorded $(plural "${#NEW[@]}" hash hashes) in packaging/upstream.lock" \
-		"Review and commit them: git diff packaging/upstream.lock"
+	note "$(tn "${#NEW[@]}" 'recorded %d hash in packaging/upstream.lock' 'recorded %d hashes in packaging/upstream.lock' "${#NEW[@]}")" \
+		"$(tf 'Review and commit them: %s' 'git diff packaging/upstream.lock')"
 fi
 
 # Into place: the assembled series replace their directories, other series in
@@ -344,5 +344,5 @@ done | sort -V | while IFS= read -r s; do
 	printf '%s\n' "$s" >>"$DEST/KERNEL-SERIES"
 	awk -v t="$(cat "$DEST/series/$s/KERNEL-TAG")" '$1 == t' "$LOCK" >>"$DEST/UPSTREAM.lock"
 done
-[ "$DOWNLOADED" -eq 0 ] || step "downloaded $(plural "$DOWNLOADED" file files)"
-step "assembled $DEST: Linux $(paste -sd' ' "$DEST/KERNEL-SERIES")"
+[ "$DOWNLOADED" -eq 0 ] || step "$(tn "$DOWNLOADED" 'downloaded %d file' 'downloaded %d files' "$DOWNLOADED")"
+step "$(tf 'assembled %s: Linux %s' "$DEST" "$(paste -sd' ' "$DEST/KERNEL-SERIES")")"

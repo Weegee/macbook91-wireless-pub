@@ -45,26 +45,10 @@ SRCDIR = $(DESTDIR)$(PREFIX)/src/$(MODNAME)-$(VERSION)
 .PHONY: help install dist srcinfo arch-pkg arch-pkg-dev test pot locale
 
 help:
-	@printf '%s\n' \
-	  'Usage: make TARGET [VARIABLE=VALUE ...]' \
-	  '' \
-	  'Targets:' \
-	  '  dist           assemble the kernel sources of every series, write dist/$(NAME)-$(VERSION).tar' \
-	  '  install        install the package files into DESTDIR and PREFIX (what the PKGBUILD runs)' \
-	  '  srcinfo        regenerate packaging/arch/.SRCINFO' \
-	  '  arch-pkg       release build: the tarball must be the one the PKGBUILD pins' \
-	  '  arch-pkg-dev   build of an unreleased tree, the pin replaced in the build copy only' \
-	  '  test           run tests/run-tests.sh (no hardware, no root)' \
-	  '  pot            refresh the message templates and catalogs in po/' \
-	  '  locale         compile the catalogs into locale/ (a checkout)' \
-	  '' \
-	  'Variables:' \
-	  '  PREFIX=/usr   DESTDIR=   FETCH_ARGS=   MAKEPKG_FLAGS=' \
-	  '' \
-	  'Docs and bug reports: https://github.com/Weegee/macbook91-wireless-pub'
+	@bash packaging/make-text.sh help '$(NAME)' '$(VERSION)'
 
 install:
-	@test -r "$(MODULE)/KERNEL-SERIES" || { echo "make install: error: $(MODULE) is not assembled" >&2; echo "  Assemble it with: make dist" >&2; exit 1; }
+	@test -r "$(MODULE)/KERNEL-SERIES" || { bash packaging/make-text.sh not-assembled '$(MODULE)'; exit 1; }
 	install -dm755 "$(SRCDIR)"
 	cp -a "$(MODULE)/." "$(SRCDIR)/"
 	rm -f "$(SRCDIR)/.gitignore"
@@ -129,6 +113,11 @@ locale:
 		mkdir -p "locale/$$lang/LC_MESSAGES" && \
 		msgfmt --check -o "locale/$$lang/LC_MESSAGES/macbook91-mkdist.mo" "$$po" || exit 1; \
 	done
+	for po in po/dev/*.po; do \
+		lang=$$(basename "$$po" .po); \
+		mkdir -p "locale/$$lang/LC_MESSAGES" && \
+		msgfmt --check -o "locale/$$lang/LC_MESSAGES/macbook91-wireless-dev.mo" "$$po" || exit 1; \
+	done
 
 pot:
 	sh packaging/update-po.sh
@@ -139,10 +128,7 @@ arch-pkg: dist
 	@want=$$(sed -n "s/^sha256sums=('\([0-9a-f]*\)').*/\1/p" packaging/arch/PKGBUILD); \
 	have=$$(cut -d' ' -f1 dist/$(NAME)-$(VERSION).tar.sha256); \
 	if [ "$$want" != "$$have" ]; then \
-		echo "make arch-pkg: error: the tarball is not the one the PKGBUILD pins" >&2; \
-		echo "  PKGBUILD sha256sums: $$want" >&2; \
-		echo "  tarball:             $$have" >&2; \
-		echo "  Pin the tarball: set sha256sums in packaging/arch/PKGBUILD to $$have, run make srcinfo, commit (--amend), then run make arch-pkg again" >&2; \
+		bash packaging/make-text.sh pin-mismatch "$$want" "$$have"; \
 		exit 1; \
 	fi
 	$(MAKE) --no-print-directory _arch-build

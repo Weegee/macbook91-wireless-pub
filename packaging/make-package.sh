@@ -23,8 +23,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PROG=make-package.sh
 
 usage() {
-	cat <<USAGE
-Usage: $PROG [MAKEPKG_OPTION...]
+	tf "Usage: %s [MAKEPKG_OPTION...]
 
 Build macbook91-wireless-dkms from the working tree into dist/: assemble the
 kernel sources, write the source tarball from the tracked files as they are on
@@ -32,8 +31,8 @@ disk and build in a fresh build/arch. A release is built with 'make arch-pkg'
 instead, which also needs a committed tree and the pinned tarball checksum.
 
 Examples:
-  $PROG
-  WIRELESS_FETCH_ARGS=--offline $PROG --nocheck
+  %s
+  WIRELESS_FETCH_ARGS=--offline %s --nocheck
 
 Options:
   MAKEPKG_OPTION   passed to makepkg unchanged
@@ -52,8 +51,8 @@ Exit status:
   0  built
   1  failed (make or makepkg report why)
 
-Docs and bug reports: $HOMEPAGE
-USAGE
+Docs and bug reports: %s
+" "$PROG" "$PROG" "$PROG" "$HOMEPAGE"
 }
 
 . "$ROOT/packaging/lib.sh"
@@ -63,5 +62,5 @@ args=(-C "$ROOT" --no-print-directory arch-pkg-dev "MAKEPKG_FLAGS=$*")
 if [ -n "${WIRELESS_FETCH_ARGS:-}" ]; then
 	args+=("FETCH_ARGS=$WIRELESS_FETCH_ARGS")
 fi
-step "building macbook91-wireless-dkms from the working tree (make arch-pkg-dev)"
+step "$(_ 'building macbook91-wireless-dkms from the working tree (make arch-pkg-dev)')"
 exec make "${args[@]}"

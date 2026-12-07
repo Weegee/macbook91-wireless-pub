@@ -68,6 +68,7 @@ EXTRA = (
     "tools/macbook91-wireless-series.hook", "Makefile", "VERSION", "LICENSE",
     "LICENSES/GPL-2.0-only.txt", "LICENSES/GPL-2.0-or-later.txt", "LICENSES/ISC",
     "LICENSES/MIT", "README.md", "README.de.md", "po/de.po",
+    "packaging/make-text.sh", "packaging/lib.sh",  # the texts of the Makefile
 )
 
 

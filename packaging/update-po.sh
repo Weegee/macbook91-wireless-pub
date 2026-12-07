@@ -30,3 +30,8 @@ template "po/$name.pot" "the $name tools" -L Shell --keyword= -k_ -ktf:1 -ktn:2,
 	tools/macbook91-wireless-verify tools/kernel-series "packaging/arch/$name.install"
 template po/mkdist/macbook91-mkdist.pot packaging/mkdist.py -L Python -k_ -kngettext:1,2 \
 	packaging/mkdist.py
+template po/dev/macbook91-wireless-dev.pot "the development and packaging scripts" \
+	-L Shell --keyword= -k_ -ktf:1 -ktn:2,3 \
+	packaging/lib.sh packaging/fetch-upstream.sh packaging/promote-release.sh \
+	packaging/make-package.sh packaging/make-text.sh \
+	tools/dev-suspend-cycle.sh tools/dev-wlan-swap.sh

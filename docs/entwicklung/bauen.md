@@ -61,15 +61,16 @@ its links to `docs/` and `diag/` work only on the repository page.
 
 Texts for people are English in the sources and translated with gettext:
 `po/de.po` for the verifier, `kernel-series` and the install scriptlet,
-`po/mkdist/de.po` for `packaging/mkdist.py`. In the shell scripts `_` marks a
+`po/mkdist/de.po` for `packaging/mkdist.py`, `po/dev/de.po` for the
+packaging and development scripts and `make help`. In the shell scripts `_` marks a
 plain text, `tf` a `printf` format and `tn` a plural; German keeps the order of
 the placeholders. After a text change:
 
-1. `make pot`, then fill in the new entries of the two `de.po` files.
+1. `make pot`, then fill in the new entries of the three `de.po` files.
 2. `make locale` to try them from the checkout, for example
    `env LANG=de_DE.UTF-8 tools/macbook91-wireless-verify`.
 3. `make test`; it fails when a catalog misses a text.
 
 German user docs are `README.de.md` and `docs/de/`; change them with the
-English page. `FINDINGS.md`, `NAMCAP.md`, these developer pages and the other
-build and development scripts are English only.
+English page. `FINDINGS.md`, `NAMCAP.md`, these developer pages and the test
+output are English only.

@@ -599,7 +599,7 @@ fi
 # TXT-7, TXT-5: the swap helper writes "WLAN", units with a space, in help and result.
 swap_help=$(bash tools/dev-wlan-swap.sh --help)
 if grep -qF 'stdout: "WLAN connected after N s"' <<<"$swap_help" &&
-	grep -qF 'echo "WLAN connected after ${i} s"' tools/dev-wlan-swap.sh &&
+	grep -qF "tf 'WLAN connected after %d s'" tools/dev-wlan-swap.sh &&
 	! grep -qE 'wifi (not )?connected|[0-9]s"' tools/dev-wlan-swap.sh; then
 	ok "dev-wlan-swap.sh: WLAN, durations with a space"
 else
@@ -636,13 +636,15 @@ done < <(tracked -- . ':!release' ':!diag' ':!patches' ':!LICENSE' ':!LICENSES' 
 # The catalogs compile, cover every text of the sources, and German is used
 # when the locale asks for it. Commands and options stay English.
 if command -v msgfmt >/dev/null && command -v xgettext >/dev/null; then
-	mkdir -p "$TMP/i18n/po/mkdist" "$TMP/i18n/tools" "$TMP/i18n/packaging/arch"
+	mkdir -p "$TMP/i18n/po/mkdist" "$TMP/i18n/po/dev" "$TMP/i18n/tools" "$TMP/i18n/packaging/arch"
 	cp tools/macbook91-wireless-verify tools/kernel-series "$TMP/i18n/tools/"
 	cp packaging/arch/macbook91-wireless.install "$TMP/i18n/packaging/arch/"
-	cp packaging/mkdist.py packaging/update-po.sh "$TMP/i18n/packaging/"
+	cp packaging/mkdist.py packaging/*.sh "$TMP/i18n/packaging/"
+	cp tools/dev-*.sh "$TMP/i18n/tools/"
 	if (cd "$TMP/i18n" && sh packaging/update-po.sh) >"$TMP/i18n.log" 2>&1; then
 		i18n=""
-		for c in "po/de.po po/macbook91-wireless.pot" "po/mkdist/de.po po/mkdist/macbook91-mkdist.pot"; do
+		for c in "po/de.po po/macbook91-wireless.pot" "po/mkdist/de.po po/mkdist/macbook91-mkdist.pot" \
+			"po/dev/de.po po/dev/macbook91-wireless-dev.pot"; do
 			read -r po pot <<<"$c"
 			msgfmt --check -o /dev/null "$po" 2>/dev/null || i18n+=" $po:msgfmt"
 			msgcmp "$po" "$TMP/i18n/$pot" >/dev/null 2>&1 || i18n+=" $po:missing-or-unused-entries(run-make-pot)"
@@ -659,6 +661,20 @@ if command -v msgfmt >/dev/null && command -v xgettext >/dev/null; then
 			ok "German locale: German message, same option and exit status"
 		else
 			bad "German locale: exit $rc, $(head -n1 <<<"$o")"
+		fi
+		msgfmt -o "$TMP/mo/de/LC_MESSAGES/macbook91-wireless-dev.mo" po/dev/de.po
+		o=$(DEV_LOCALEDIR="$TMP/mo" LC_ALL=de_DE.UTF-8 bash packaging/fetch-upstream.sh --bogus 2>&1); rc=$?
+		if [ "$rc" = 2 ] && [[ $o == "fetch-upstream.sh: Fehler: unbekannte Option: --bogus"* ]]; then
+			ok "German locale: development scripts too"
+		else
+			bad "German locale, fetch-upstream.sh: exit $rc, $(head -n1 <<<"$o")"
+		fi
+		printf '6.18\n' >"$TMP/mo/series"
+		o=$(TEXTDOMAINDIR="$TMP/mo" LC_ALL=de_DE.UTF-8 bash tools/kernel-series --series-file "$TMP/mo/series" --kernel odd)
+		if [[ $o == "Kernel odd gehört zu keiner Serie"* ]] && [[ $o != *"Linux "* ]]; then
+			ok "kernel-series: a release of unknown series has its own sentences"
+		else
+			bad "kernel-series, unknown series: $(head -n1 <<<"$o")"
 		fi
 	else
 		skip "German locale: de_DE.UTF-8 not generated"

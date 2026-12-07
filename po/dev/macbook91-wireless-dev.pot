@@ -1,0 +1,687 @@
+# Message template of the development and packaging scripts.
+# SPDX-License-Identifier: GPL-3.0-or-later
+# This file is distributed under the same license as the macbook91-wireless package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: macbook91-wireless\n"
+"Report-Msgid-Bugs-To: https://github.com/Weegee/macbook91-wireless-pub\n"
+"POT-Creation-Date: 2026-12-07 21:55+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+msgid "error:"
+msgstr ""
+
+msgid "warning:"
+msgstr ""
+
+msgid "note:"
+msgstr ""
+
+#, sh-printf-format
+msgid "Run '%s --help' for usage"
+msgstr ""
+
+#, sh-printf-format
+msgid "%s needs a value"
+msgstr ""
+
+#, sh-printf-format
+msgid "%s must be a whole number, not '%s'"
+msgstr ""
+
+#, sh-printf-format
+msgid "License: %s"
+msgstr ""
+
+msgid "cancelled"
+msgstr ""
+
+#, sh-printf-format
+msgid ""
+"Usage: %s [OPTIONS]\n"
+"\n"
+"Assemble the kernel half of src/macbook91-wireless from the stable tree on\n"
+"git.kernel.org, locked by packaging/upstream.lock; the GitHub mirror gregkh/"
+"linux\n"
+"takes over when git.kernel.org does not answer. Runs at package build time.\n"
+"\n"
+"Examples:\n"
+"  %s\n"
+"  %s --tag v7.3 --offline\n"
+"  %s --source github\n"
+"  %s --update-derived\n"
+"\n"
+"Options:\n"
+"  --tag vX.Y.Z        assemble this stable tag; repeat for several series\n"
+"                      (default: the newest tag of every series in the lock)\n"
+"  --dest DIR          assemble into DIR (default src/macbook91-wireless)\n"
+"  --cache DIR         download cache (default build/upstream-cache)\n"
+"  --source NAME       kernel.org, github or auto: kernel.org first, the "
+"mirror\n"
+"                      for the rest of the run once it fails (default auto)\n"
+"  --offline           use the cache only; never touch the network\n"
+"  --timeout SECONDS   give up on one download after SECONDS (default 120)\n"
+"  --accept-new        record hashes for a tag the lockfile does not know "
+"yet;\n"
+"                      never overrides a hash it already knows\n"
+"  --update-derived    replace the derived:tree hash after a change to "
+"patches/\n"
+"                      or packaging/overlay/\n"
+"  -h, --help          show this help and exit\n"
+"  -V, --version       show the version and exit\n"
+"\n"
+"Environment:\n"
+"  TMPDIR   where the scratch tree is built (default /tmp)\n"
+"\n"
+"Exit status:\n"
+"  0  assembled\n"
+"  1  failed: download, hash mismatch, a patch that does not apply\n"
+"  2  invalid usage\n"
+"\n"
+"Docs and bug reports: %s\n"
+msgstr ""
+
+#, sh-printf-format
+msgid "not a stable tag: %s"
+msgstr ""
+
+msgid "Use a tag like v6.18.55 or v7.3"
+msgstr ""
+
+msgid "--timeout must be at least 1 second"
+msgstr ""
+
+#, sh-printf-format
+msgid "unknown source: %s"
+msgstr ""
+
+msgid "Use auto, kernel.org or github"
+msgstr ""
+
+#, sh-printf-format
+msgid "unexpected argument: %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "unknown option: %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "upstream.lock holds a tag that is not a stable tag: %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "Fix %s"
+msgstr ""
+
+msgid "upstream.lock records no tag"
+msgstr ""
+
+msgid "Pass one with --tag"
+msgstr ""
+
+#, sh-printf-format
+msgid "two tags for Linux %s: %s and %s"
+msgstr ""
+
+msgid "Name one tag per series"
+msgstr ""
+
+#, sh-printf-format
+msgid "no patches in %s"
+msgstr ""
+
+msgid "files.list is empty"
+msgstr ""
+
+#, sh-printf-format
+msgid "%s is not cached for %s and --offline was given"
+msgstr ""
+
+#, sh-printf-format
+msgid "Missing files in total: %d"
+msgstr ""
+
+msgid "Run without --offline to download them"
+msgstr ""
+
+#, sh-printf-format
+msgid ""
+"downloading %d file from the GitHub mirror gregkh/linux (Ctrl+C cancels)"
+msgid_plural ""
+"downloading %d files from the GitHub mirror gregkh/linux (Ctrl+C cancels)"
+msgstr[0] ""
+msgstr[1] ""
+
+#, sh-printf-format
+msgid "downloading %d file from git.kernel.org (Ctrl+C cancels)"
+msgid_plural "downloading %d files from git.kernel.org (Ctrl+C cancels)"
+msgstr[0] ""
+msgstr[1] ""
+
+#, sh-printf-format
+msgid "%s %s is not in upstream.lock"
+msgstr ""
+
+msgid "Review the tag, then run again with --accept-new"
+msgstr ""
+
+#, sh-printf-format
+msgid "%s %s does not match upstream.lock"
+msgstr ""
+
+#, sh-printf-format
+msgid "sha256 is %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "upstream.lock says %s"
+msgstr ""
+
+#, sh-printf-format
+msgid ""
+"git.kernel.org did not deliver %s (curl exit %d); using the GitHub mirror "
+"gregkh/linux"
+msgstr ""
+
+#, sh-printf-format
+msgid ""
+"Tried git.kernel.org and the GitHub mirror gregkh/linux (last curl exit %d)"
+msgstr ""
+
+#, sh-printf-format
+msgid "Tried the GitHub mirror gregkh/linux (curl exit %d)"
+msgstr ""
+
+#, sh-printf-format
+msgid ""
+"Tried git.kernel.org (curl exit %d); --source github uses the GitHub mirror"
+msgstr ""
+
+#, sh-printf-format
+msgid "download failed: %s at %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "Check the network and run again; the files downloaded so far stay in %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "downloaded files: %d of %d"
+msgstr ""
+
+#, sh-printf-format
+msgid "%s does not apply cleanly to %s"
+msgstr ""
+
+msgid "The patch set must apply to the tag of every series with patch -F0"
+msgstr ""
+
+msgid "patch left .orig/.rej files"
+msgstr ""
+
+#, sh-printf-format
+msgid "derived:tree for %s is now %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "Review and commit it: %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "assembled series %s from %s with %d patch"
+msgid_plural "assembled series %s from %s with %d patches"
+msgstr[0] ""
+msgstr[1] ""
+
+#, sh-printf-format
+msgid "recorded %d hash in packaging/upstream.lock"
+msgid_plural "recorded %d hashes in packaging/upstream.lock"
+msgstr[0] ""
+msgstr[1] ""
+
+#, sh-printf-format
+msgid "Review and commit them: %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "downloaded %d file"
+msgid_plural "downloaded %d files"
+msgstr[0] ""
+msgstr[1] ""
+
+#, sh-printf-format
+msgid "assembled %s: Linux %s"
+msgstr ""
+
+#, sh-printf-format
+msgid ""
+"Usage: %s [--seal VERSION]\n"
+"\n"
+"Copy the built package into release/VERSION/ (scheme of macbook91-cs4208). "
+"It\n"
+"does not commit, tag, push or publish anything. In the repository of the\n"
+"maintainer the private tests run first and the export guard checks, at the\n"
+"end, what the working tree would publish.\n"
+"\n"
+"Examples:\n"
+"  %s\n"
+"  %s --seal 20261026.02\n"
+"\n"
+"Options:\n"
+"  --seal VERSION   regenerate SHA256SUMS of release/VERSION after "
+"STATUS.txt,\n"
+"                   which it covers, has been filled in\n"
+"  -h, --help       show this help and exit\n"
+"  -V, --version    show the version and exit\n"
+"\n"
+"Environment:\n"
+"  TMPDIR   where the export for the guard is built (default /tmp)\n"
+"\n"
+"Files:\n"
+"  packaging/arch/   PKGBUILD, .SRCINFO and the install file it copies\n"
+"  dist/             the built package and source tarball it takes\n"
+"  release/VERSION/  the result; history, never overwritten (the 2 newest "
+"stay)\n"
+"\n"
+"Exit status:\n"
+"  0  done\n"
+"  1  refused or failed: a check or a gate did not pass\n"
+"  2  invalid usage\n"
+"\n"
+"Docs and bug reports: %s\n"
+msgstr ""
+
+#, sh-printf-format
+msgid "no such release: %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "Releases there: %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "running private tests: %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "private tests failed: %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "Fix them, then run %s again"
+msgstr ""
+
+#, sh-printf-format
+msgid "%s lacks guard.sh or export-tree.sh"
+msgstr ""
+
+msgid "running the export guard over the working tree"
+msgstr ""
+
+msgid "cannot build the commit for the guard"
+msgstr ""
+
+msgid "the export for the guard failed, last lines of its log:"
+msgstr ""
+
+msgid "the guard found hits in what would be published"
+msgstr ""
+
+msgid ""
+"MAC, UUID, IP, SSID, e-mail and serial values are masked, other text such as "
+"a host name is shown:"
+msgstr ""
+
+#, sh-printf-format
+msgid "Fix them before committing; %s runs the guard again"
+msgstr ""
+
+#, sh-printf-format
+msgid "no source tarball in %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "Promote a built package first: %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "sealed %s over: %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "%s already exists"
+msgstr ""
+
+msgid ""
+"Release history is not overwritten. Raise pkgver in packaging/arch/PKGBUILD "
+"for a new release,"
+msgstr ""
+
+#, sh-printf-format
+msgid "or regenerate its checksums: %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "makepkg --printsrcinfo differs from %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "Run: %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "%s does not exist"
+msgstr ""
+
+#, sh-printf-format
+msgid "Build it first: %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "%s is missing or does not match the sha256sums of the PKGBUILD"
+msgstr ""
+
+#, sh-printf-format
+msgid "pruned %s (kept the %d newest)"
+msgstr ""
+
+#, sh-printf-format
+msgid "%s stays in place for inspection"
+msgstr ""
+
+#, sh-printf-format
+msgid "promoted %s to %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "fill in %s, then re-seal the checksums it is part of:"
+msgstr ""
+
+#, sh-printf-format
+msgid ""
+"Usage: %s [MAKEPKG_OPTION...]\n"
+"\n"
+"Build macbook91-wireless-dkms from the working tree into dist/: assemble "
+"the\n"
+"kernel sources, write the source tarball from the tracked files as they are "
+"on\n"
+"disk and build in a fresh build/arch. A release is built with 'make arch-"
+"pkg'\n"
+"instead, which also needs a committed tree and the pinned tarball checksum.\n"
+"\n"
+"Examples:\n"
+"  %s\n"
+"  WIRELESS_FETCH_ARGS=--offline %s --nocheck\n"
+"\n"
+"Options:\n"
+"  MAKEPKG_OPTION   passed to makepkg unchanged\n"
+"  -h, --help       show this help and exit\n"
+"  -V, --version    show the version and exit\n"
+"\n"
+"Environment:\n"
+"  WIRELESS_FETCH_ARGS   options for fetch-upstream.sh, e.g. '--offline' or\n"
+"                        '--tag v7.2.10' (default: newest tag of every "
+"series\n"
+"                        in upstream.lock)\n"
+"\n"
+"Files:\n"
+"  dist/   the built package and the source tarball\n"
+"\n"
+"Exit status:\n"
+"  0  built\n"
+"  1  failed (make or makepkg report why)\n"
+"\n"
+"Docs and bug reports: %s\n"
+msgstr ""
+
+msgid ""
+"building macbook91-wireless-dkms from the working tree (make arch-pkg-dev)"
+msgstr ""
+
+#, sh-printf-format
+msgid ""
+"Usage: make TARGET [VARIABLE=VALUE ...]\n"
+"\n"
+"Targets:\n"
+"  dist           assemble the kernel sources of every series, write dist/%s-"
+"%s.tar\n"
+"  install        install the package files into DESTDIR and PREFIX (what the "
+"PKGBUILD runs)\n"
+"  srcinfo        regenerate packaging/arch/.SRCINFO\n"
+"  arch-pkg       release build: the tarball must be the one the PKGBUILD "
+"pins\n"
+"  arch-pkg-dev   build of an unreleased tree, the pin replaced in the build "
+"copy only\n"
+"  test           run tests/run-tests.sh (no hardware, no root)\n"
+"  pot            refresh the message templates and catalogs in po/\n"
+"  locale         compile the catalogs into locale/ (a checkout)\n"
+"\n"
+"Variables:\n"
+"  PREFIX=/usr   DESTDIR=   FETCH_ARGS=   MAKEPKG_FLAGS=\n"
+"\n"
+"Docs and bug reports: %s\n"
+msgstr ""
+
+#, sh-printf-format
+msgid "%s is not assembled"
+msgstr ""
+
+#, sh-printf-format
+msgid "Assemble it with: %s"
+msgstr ""
+
+msgid "the tarball is not the one the PKGBUILD pins"
+msgstr ""
+
+#, sh-printf-format
+msgid "PKGBUILD sha256sums: %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "tarball: %s"
+msgstr ""
+
+#, sh-printf-format
+msgid ""
+"Pin the tarball: set sha256sums in packaging/arch/PKGBUILD to %s, run make "
+"srcinfo, commit (--amend), then run make arch-pkg again"
+msgstr ""
+
+#, sh-printf-format
+msgid ""
+"Usage: %s MODE N [SLEEP] [PAUSE]\n"
+"\n"
+"Run N suspend cycles through rtcwake (this bypasses logind, so the sleep\n"
+"inhibitor of a run does not block it). Per cycle the report says whether "
+"the\n"
+"system slept, how many seconds until WLAN is connected again, the state of\n"
+"hci0 and every kernel message of priority warning or worse about WLAN or\n"
+"Bluetooth. MAC addresses are masked. Development helper, not packaged.\n"
+"\n"
+"Examples:\n"
+"  sudo tools/%s mem 5\n"
+"  sudo tools/%s freeze 3 20 30\n"
+"\n"
+"Arguments:\n"
+"  MODE    mem or freeze\n"
+"  N       number of cycles, at least 1\n"
+"  SLEEP   seconds asleep per cycle (default 20)\n"
+"  PAUSE   seconds between cycles (default 30)\n"
+"\n"
+"Options:\n"
+"  -h, --help      show this help and exit\n"
+"  -V, --version   show the version and exit\n"
+"\n"
+"Output:\n"
+"  stdout   one \"cycle i/N ...\" line per cycle (kernel messages indented "
+"below\n"
+"           it), then \"RESULT mode=... cycles=... failed=...\"\n"
+"  stderr   progress\n"
+"\n"
+"Exit status:\n"
+"  0  every cycle slept, WLAN came back and no warning was logged\n"
+"  1  at least one cycle failed\n"
+"  2  invalid usage, or not run as root\n"
+"\n"
+"Docs and bug reports: %s\n"
+msgstr ""
+
+msgid "MODE and N are required"
+msgstr ""
+
+#, sh-printf-format
+msgid "Example: %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "too many arguments: %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "MODE must be mem or freeze, not '%s'"
+msgstr ""
+
+msgid "N must be at least 1"
+msgstr ""
+
+msgid "rtcwake needs root"
+msgstr ""
+
+#, sh-printf-format
+msgid "cycle %d of %d: suspending (%s) for %s s (Ctrl+C cancels)"
+msgstr ""
+
+#, sh-printf-format
+msgid "cycle %d of %d: resumed, waiting up to 60 s for WLAN"
+msgstr ""
+
+#, sh-printf-format
+msgid "cycle %d of %d: pausing %s s"
+msgstr ""
+
+#, sh-printf-format
+msgid "%d of %d cycles failed (see the report above)"
+msgstr ""
+
+#, sh-printf-format
+msgid ""
+"Usage: %s DIR | --intree\n"
+"\n"
+"Replace the loaded brcmfmac (and brcmfmac-wcc) by the modules in DIR "
+"without\n"
+"the device probing in between, then bind the device and wait up to 30 s for\n"
+"NetworkManager. WLAN is down for the time of the swap. Development helper, "
+"not\n"
+"packaged.\n"
+"\n"
+"Examples:\n"
+"  sudo tools/%s ./modules\n"
+"  sudo tools/%s --intree\n"
+"\n"
+"Arguments:\n"
+"  DIR        holds brcmfmac.ko and wcc/brcmfmac-wcc.ko\n"
+"  --intree   go back to what modprobe loads for the running kernel: with\n"
+"             macbook91-wireless-dkms installed the modules of the package, "
+"not stock\n"
+"\n"
+"Options:\n"
+"  -h, --help      show this help and exit\n"
+"  -V, --version   show the version and exit\n"
+"\n"
+"Environment:\n"
+"  BRCMFMAC_PARAMS   module parameters for brcmfmac, \"name=value ...\"\n"
+"\n"
+"Exit status:\n"
+"  0  WLAN connected (stdout: \"WLAN connected after N s\")\n"
+"  1  a step failed, or WLAN not connected after 30 s\n"
+"  2  invalid usage, or not run as root\n"
+"\n"
+"Docs and bug reports: %s\n"
+msgstr ""
+
+msgid "DIR or --intree is required"
+msgstr ""
+
+#, sh-printf-format
+msgid "Restore the driver with: %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "modprobe cannot find brcmfmac for kernel %s"
+msgstr ""
+
+msgid "DIR must hold brcmfmac.ko and wcc/brcmfmac-wcc.ko"
+msgstr ""
+
+#, sh-printf-format
+msgid "the PCI device %s does not exist"
+msgstr ""
+
+msgid "This helper is for the MacBook9,1 WLAN chip only"
+msgstr ""
+
+msgid "unloading and binding drivers needs root"
+msgstr ""
+
+msgid "The WLAN driver may be unloaded."
+msgstr ""
+
+msgid "unloading brcmfmac; WLAN is down until the device is bound again"
+msgstr ""
+
+#, sh-printf-format
+msgid "cannot unload %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "unloaded %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "cannot load the modules of kernel %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "loaded the modules modprobe finds for kernel %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "cannot load the modules from %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "loaded the modules from %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "cannot bind %s to brcmfmac"
+msgstr ""
+
+#, sh-printf-format
+msgid "bound %s; waiting up to 30 s for NetworkManager (Ctrl+C cancels)"
+msgstr ""
+
+#, sh-printf-format
+msgid "WLAN connected after %d s"
+msgstr ""
+
+#, sh-printf-format
+msgid "still waiting after %d of 30 s"
+msgstr ""
+
+msgid "WLAN not connected after 30 s"
+msgstr ""
+
+#, sh-printf-format
+msgid "Check: %s"
+msgstr ""

@@ -27,8 +27,9 @@ packaging/          files.list (the kernel files fetched), overlay/ (the two
                     Kbuild files), upstream.lock (hashes that gate every
                     fetched file and the derived tree), fetch-upstream.sh,
                     mkdist.py (reproducible tarball), promote-release.sh,
-                    make-package.sh, update-po.sh, lib.sh (text helpers the packaging and
-                    dev scripts source; not packaged), arch/ (PKGBUILD,
+                    make-package.sh, update-po.sh, make-text.sh (the texts of the
+                    Makefile, in the source tarball with lib.sh), lib.sh (text helpers the packaging and
+                    dev scripts source), arch/ (PKGBUILD,
                     .SRCINFO, install scriptlet).
 tools/              macbook91-wireless-verify is packaged to /usr/bin;
                     kernel-series to /usr/lib/macbook91-wireless/, the one
@@ -40,7 +41,8 @@ tools/              macbook91-wireless-verify is packaged to /usr/bin;
 tests/              hermetic tests: no root, no hardware, no network.
 po/                 gettext catalogs: macbook91-wireless.pot and de.po for the
                     verifier, kernel-series and the install scriptlet (packaged
-                    as .mo), mkdist/ for packaging/mkdist.py. packaging/
+                    as .mo), mkdist/ for packaging/mkdist.py, dev/ for
+                    packaging/*.sh and tools/dev-*.sh. packaging/
                     update-po.sh (make pot) writes the templates; locale/, from
                     make locale, is gitignored. German docs: README.de.md and
                     docs/de/.
