@@ -7,7 +7,7 @@
 
 pkgname=macbook91-wireless-dkms
 _pkgname="${pkgname%-dkms}"
-pkgver=20261119.01
+pkgver=20261208.01
 pkgrel=1
 pkgdesc="Patched brcmfmac and hci_uart for WLAN and Bluetooth of the Apple MacBook9,1 (DKMS)"
 arch=('x86_64')
@@ -41,15 +41,17 @@ install="$_pkgname.install"
 # linux-cachyos-lts-headers and cannot. Depends set in package() are not
 # checked at build time, and the built package carries them all the same.
 optdepends=('linux-cachyos-headers: build the patched drivers for the current CachyOS kernel as well'
-            'bluez-utils: lets macbook91-wireless-verify read the Bluetooth state')
-makedepends=('make')
+            'bluez-utils: lets macbook91-wireless-verify read the Bluetooth state'
+            'gettext: lets the tools and the install note print their messages in German')
+# gettext: msgfmt compiles the message catalogs in package().
+makedepends=('make' 'gettext')
 
 # One source: the reproducible tarball `make dist` writes to dist/. Its kernel
 # half is fetched by packaging/fetch-upstream.sh from git.kernel.org and checked
 # against packaging/upstream.lock before it enters the tarball; makepkg
 # downloads nothing, and DKMS rebuilds during kernel upgrades run offline.
 source=("$pkgname-$pkgver.tar")
-sha256sums=('eee2a183f152c869fec27f65f39facbc192d5cea8e74f2e3b6da599262c90160')
+sha256sums=('b44fa2df8a409c7eb14accacf761bcf43014db632ac9231dbac8ece442a485f2')
 
 package() {
     depends=('dkms' 'linux-firmware-broadcom' 'linux-cachyos-lts-headers')
