@@ -16,6 +16,9 @@ with it.
   language; `LC_ALL=C` gives the English texts. The pacman hook's own
   description and the kernel messages stay English.
 - German docs: `README.de.md` (also installed with the package) and `docs/de/`.
+- The package payload differs from 20261124.01 in the Makefile, README, `po/`, `tools/kernel-series`
+  and `tools/macbook91-wireless-verify`; patches, `series/` and `dkms.conf` are identical.
+  Tests: `make test` 68 ok, 0 failed. Not run on the hardware.
 
 ## 20261124.01 (2026-11-24)
 
