@@ -16,7 +16,7 @@ pkgbase = macbook91-wireless-dkms
 	optdepends = bluez-utils: lets macbook91-wireless-verify read the Bluetooth state
 	optdepends = gettext: lets the tools and the install note print their messages in German
 	source = macbook91-wireless-dkms-20261208.01.tar
-	sha256sums = 0f10a2425e9c1bfd07c18f533d0c3df36693041dc78c3a42b79b0fa4c2740e29
+	sha256sums = b44fa2df8a409c7eb14accacf761bcf43014db632ac9231dbac8ece442a485f2
 
 pkgname = macbook91-wireless-dkms
 	depends = dkms
