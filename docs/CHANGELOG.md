@@ -4,7 +4,7 @@ Versions have the form YYYYMMDD.NN (release date, NN counts releases that
 day); the tag is v<version>. Releases before 20261021.01 are not part of this
 repository. Test evidence per version is in [test-status.json](test-status.json).
 
-## Unreleased
+## 20261208.01 (2026-12-08)
 
 No driver change. The messages of the package are translatable; German comes
 with it.

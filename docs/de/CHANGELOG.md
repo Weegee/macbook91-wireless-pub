@@ -6,7 +6,7 @@ Teil dieses Repositorys. Testbelege je Version stehen in
 [test-status.json](../test-status.json). Englisches Original:
 [CHANGELOG.md](../CHANGELOG.md).
 
-## Unreleased
+## 20261208.01 (2026-12-08)
 
 Keine Treiberänderung. Die Meldungen des Pakets sind übersetzbar; Deutsch liegt
 bei.
