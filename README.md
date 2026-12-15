@@ -64,6 +64,7 @@ Patches: `patches/`. Measurements: [docs/FINDINGS.md](docs/FINDINGS.md).
 | --- | --- |
 | Install in full | [docs/install.md](docs/install.md) |
 | Check the state, harmless messages | [docs/check.md](docs/check.md) |
+| A paired Bluetooth device is refused | [docs/bluetooth-lockout.md](docs/bluetooth-lockout.md) |
 | Set the regulatory domain | [docs/regdom.md](docs/regdom.md) |
 | Change a module parameter | [docs/configuration.md](docs/configuration.md) |
 | Kernel series and firmware | [docs/kernels.md](docs/kernels.md) |

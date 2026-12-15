@@ -311,6 +311,16 @@ else
 	fail "$(_ 'Bluetooth: no hci0')"
 fi
 
+# The watcher that clears the Bluetooth lock-out (installed, not enabled) ----
+BT_UNIT=macbook91-wireless-bt-recover.service
+if [ -e /usr/lib/systemd/system/$BT_UNIT ] && command -v systemctl >/dev/null; then
+	if systemctl is-active --quiet $BT_UNIT; then
+		pass "$(_ 'lock-out watcher: running')"
+	else
+		info "$(tf 'lock-out watcher: not running (start it with: %s)' "sudo systemctl enable --now $BT_UNIT")"
+	fi
+fi
+
 # Journal since the modules were loaded ---------------------------------------
 # A module's load time is the last line it logs while loading in this boot:
 # brcmfmac registers its USB driver, hci_uart prints its version. Without such
@@ -341,6 +351,11 @@ if journalctl -k -b 0 -n 1 >/dev/null 2>&1; then
 	[ "$n_adv" -gt 0 ] && warn "$(tn "$n_adv" "journal: 'unknown advertising packet type' logged %d time %s" "journal: 'unknown advertising packet type' logged %d times %s" "$n_adv" "$(when "$sb")")"
 	[ "$n_giveup$n_werr$n_berr$n_adv" = 0000 ] &&
 		pass "$(tf 'journal: no WLAN/Bluetooth errors %s' "$(when "$sw")")"
+	# The controller's lock-out of a paired device (docs/bluetooth-lockout.md):
+	# bluetoothd logs the refused connection in its own unit.
+	n_lock=$(journalctl -u bluetooth.service -b 0 -o cat --no-pager 2>/dev/null |
+		grep -c 'avdtp_connect_cb().*Permission denied (13)')
+	[ "$n_lock" -gt 0 ] && warn "$(tn "$n_lock" 'lock-out: %d Bluetooth connection refused by the controller this boot (clear it with: %s)' 'lock-out: %d Bluetooth connections refused by the controller this boot (clear it with: %s)' "$n_lock" 'macbook91-wireless-bt-recover reset')"
 else
 	info "$(_ 'journal: not readable (run as root, or as a member of the group systemd-journal)')"
 fi

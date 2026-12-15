@@ -171,6 +171,30 @@ maintainer).
 - Bluetooth was soft-blocked through a KDE setting (the maintainer's choice);
   unblocked for the tests, restored afterwards.
 
+### Paired device refused locally (`Repeated Attempts`, 0x17)
+
+- **REPORTED** (2026-12-15, btmon): after `Authentication Requested` for a paired
+  device the controller sends no `Link Key Request`, only a vendor event and
+  `Disconnect` reason 0x17; only an adapter power off/on (HCI Reset) clears it.
+  Cause of the first failure **UNVERIFIED**.
+- **VERIFIED** (sources read, 2026-12-15): no bluez option, kernel quirk, parameter or
+  documented vendor command addresses this state. Report and recommendation:
+  `docs/entwicklung/bluetooth-lockout.md`.
+- **VERIFIED** (journal of the MacBook9,1, 2026-12-16): the line `avdtp_connect_cb() connect
+  to <address>: Permission denied (13)` is what bluetoothd logs for the refusal
+  (2 lines in one boot, 4 s apart). `macbook91-wireless-bt-recover` matches it.
+- **HYPOTHESIS**: a pairing that fails with `AuthenticationCanceled` for a paired
+  device is the same state; the matcher counts it only for a device that
+  `bluetoothctl info` reports as paired. The wording in the journal is
+  **UNVERIFIED**; it needs one btmon capture with the journal.
+- Fix (symptom only, by the decision of 2026-12-16, way A+F): `macbook91-wireless-bt-recover`
+  power-cycles the adapter (`reset` on request, `watch` through
+  `macbook91-wireless-bt-recover.service`, installed but not enabled), at most once per
+  10 minutes, and leaves an adapter alone that is off. **VERIFIED**: the pattern
+  match, the rate limit and the command sequence in `tests/run-tests.sh` with a
+  fake `bluetoothctl`. **NOT RUN**: the cycle on the hardware, the unit under
+  systemd, the AirPods setting (`docs/bluetooth-lockout.md`, step 4).
+
 ### Message `Failed to set mode: Failed (0x03)`
 
 - **VERIFIED** (journal, btmon, source v7.2.9): bluetoothd logs it twice per

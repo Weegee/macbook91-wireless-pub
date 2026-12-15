@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: macbook91-wireless\n"
 "Report-Msgid-Bugs-To: https://github.com/Weegee/macbook91-wireless-pub\n"
-"POT-Creation-Date: 2026-12-07 21:52+0100\n"
+"POT-Creation-Date: 2026-12-16 00:26+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE\n"
@@ -225,6 +225,13 @@ msgstr ""
 msgid "Bluetooth: no hci0"
 msgstr ""
 
+msgid "lock-out watcher: running"
+msgstr ""
+
+#, sh-printf-format
+msgid "lock-out watcher: not running (start it with: %s)"
+msgstr ""
+
 msgid "this boot"
 msgstr ""
 
@@ -264,9 +271,139 @@ msgstr[1] ""
 msgid "journal: no WLAN/Bluetooth errors %s"
 msgstr ""
 
+#, sh-printf-format
+msgid ""
+"lock-out: %d Bluetooth connection refused by the controller this boot (clear "
+"it with: %s)"
+msgid_plural ""
+"lock-out: %d Bluetooth connections refused by the controller this boot "
+"(clear it with: %s)"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid ""
 "journal: not readable (run as root, or as a member of the group systemd-"
 "journal)"
+msgstr ""
+
+#, sh-printf-format
+msgid "Usage: %s COMMAND [OPTIONS]"
+msgstr ""
+
+#, sh-printf-format
+msgid ""
+"Usage: %s COMMAND [OPTIONS]\n"
+"\n"
+"Clear the Bluetooth lock-out of the MacBook9,1 controller: a paired device "
+"is\n"
+"refused (\"Repeated Attempts\", 0x17) until the adapter is power-cycled. "
+"The\n"
+"cycle disconnects every Bluetooth device for a few seconds. An adapter that "
+"is\n"
+"switched off stays off.\n"
+"\n"
+"Commands:\n"
+"  reset            power-cycle the adapter now\n"
+"  watch            follow the journal of bluetoothd and power-cycle the\n"
+"                   adapter when a connection to a paired device is refused\n"
+"                   (run by macbook91-wireless-bt-recover.service, which is\n"
+"                   not enabled by the package)\n"
+"\n"
+"Examples:\n"
+"  %s reset\n"
+"  sudo systemctl enable --now macbook91-wireless-bt-recover.service\n"
+"  %s watch --interval 1800\n"
+"\n"
+"Options:\n"
+"      --interval SEC  least seconds between two cycles by watch (default "
+"600)\n"
+"      --state FILE    file that holds the time of the last cycle\n"
+"                      (default: %s)\n"
+"  -n, --dry-run       say what would happen, change nothing\n"
+"      --stdin         watch: read journal lines from standard input\n"
+"  -h, --help          show this help and exit\n"
+"  -V, --version       show the version and exit\n"
+"\n"
+"Exit status:\n"
+"  0  done, or nothing to do\n"
+"  1  the adapter could not be power-cycled, or the journal is unreadable\n"
+"  2  invalid usage\n"
+"\n"
+"Docs and bug reports: %s\n"
+msgstr ""
+
+msgid "the adapter is off or not found; leaving it alone"
+msgstr ""
+
+msgid "would power-cycle the adapter (dry run)"
+msgstr ""
+
+msgid ""
+"power-cycling the adapter; Bluetooth devices disconnect for a few seconds"
+msgstr ""
+
+msgid "cannot switch the adapter off"
+msgstr ""
+
+#, sh-printf-format
+msgid "Try: %s"
+msgstr ""
+
+msgid "cannot switch the adapter back on"
+msgstr ""
+
+msgid "adapter is on again"
+msgstr ""
+
+#, sh-printf-format
+msgid "cannot write %s; the rate limit does not hold"
+msgstr ""
+
+msgid "journalctl not found"
+msgstr ""
+
+msgid "watching the journal of bluetoothd"
+msgstr ""
+
+#, sh-printf-format
+msgid ""
+"connection refused again; the last cycle was less than %d s ago, waiting"
+msgstr ""
+
+msgid "a paired device is refused by the controller (lock-out)"
+msgstr ""
+
+msgid "the journal stream ended"
+msgstr ""
+
+msgid ""
+"Is the journal readable? Run as root or as a member of the group systemd-"
+"journal."
+msgstr ""
+
+#, sh-printf-format
+msgid "option needs a value: %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "not a number of seconds: %s"
+msgstr ""
+
+#, sh-printf-format
+msgid "unknown command: %s"
+msgstr ""
+
+msgid "no command given"
+msgstr ""
+
+msgid "--stdin only goes with watch"
+msgstr ""
+
+msgid "bluetoothctl not found"
+msgstr ""
+
+#, sh-printf-format
+msgid "Install it with: %s"
 msgstr ""
 
 #, sh-printf-format

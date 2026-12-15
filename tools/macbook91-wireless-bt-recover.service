@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Watches the journal of bluetoothd and power-cycles the Bluetooth adapter when
+# the controller refuses a paired device (HCI reason 0x17), at most once per
+# 10 minutes. The package installs the unit but does not enable it:
+#   sudo systemctl enable --now macbook91-wireless-bt-recover.service
+# Details: macbook91-wireless-bt-recover --help, docs/bluetooth-lockout.md.
+[Unit]
+Description=Clear the Bluetooth lock-out of the MacBook9,1 controller
+Documentation=https://github.com/Weegee/macbook91-wireless-pub
+After=bluetooth.service
+PartOf=bluetooth.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/macbook91-wireless-bt-recover watch --interval 600 --state /run/macbook91-wireless/bt-recover.last
+RuntimeDirectory=macbook91-wireless
+Restart=on-failure
+RestartSec=30
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+
+[Install]
+WantedBy=bluetooth.target

@@ -66,6 +66,7 @@ Patches: `patches/`. Messungen (englisch): [docs/FINDINGS.md](docs/FINDINGS.md).
 | --- | --- |
 | Vollständig installieren | [docs/de/install.md](docs/de/install.md) |
 | Zustand prüfen, harmlose Meldungen | [docs/de/check.md](docs/de/check.md) |
+| Ein gekoppeltes Bluetooth-Gerät wird abgelehnt | [docs/de/bluetooth-lockout.md](docs/de/bluetooth-lockout.md) |
 | Funkland (Regulatory Domain) setzen | [docs/de/regdom.md](docs/de/regdom.md) |
 | Modulparameter ändern | [docs/de/configuration.md](docs/de/configuration.md) |
 | Kernel-Serien und Firmware | [docs/de/kernels.md](docs/de/kernels.md) |

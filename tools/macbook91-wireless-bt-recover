@@ -1,0 +1,222 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# macbook91-wireless-bt-recover: clear the Bluetooth lock-out of the BCM4350C0
+# (a paired device is refused with HCI reason "Repeated Attempts", 0x17, and
+# only an adapter power off and on helps; docs/FINDINGS.md). "watch" follows
+# the journal of bluetoothd and power-cycles the adapter when the failure
+# shows, at most once per --interval; "reset" does it once on request.
+# Usage, options and exit status: macbook91-wireless-bt-recover --help.
+#
+# Prints no Bluetooth addresses or device names.
+#
+# Text interface (house HIG, text part): state changes are one line each on
+# stderr as "macbook91-wireless-bt-recover: text" (in the journal when the unit
+# runs it); errors read "...: error: text". Nothing goes to stdout. Texts
+# follow the locale (po/de.po).
+set -uo pipefail
+
+PROG=macbook91-wireless-bt-recover
+# make install writes the package version here; run from a checkout, the
+# version is the one in ../VERSION.
+VERSION=@PKGVER@
+case $VERSION in @*) VERSION=$(cat "$(dirname "$0")/../VERSION" 2>/dev/null || echo unknown) ;; esac
+HOMEPAGE=https://github.com/Weegee/macbook91-wireless-pub
+
+# Texts are translatable like the ones of macbook91-wireless-verify.
+if [ -z "${TEXTDOMAINDIR-}" ]; then
+	TEXTDOMAINDIR=/usr/share/locale
+	[ ! -e "$(dirname "$0")/../locale/de/LC_MESSAGES/macbook91-wireless.mo" ] ||
+		TEXTDOMAINDIR=$(dirname "$0")/../locale
+fi
+export TEXTDOMAINDIR
+_() { gettext -d macbook91-wireless -- "$1" 2>/dev/null || printf '%s' "$1"; }
+tf() { local f; f=$(_ "$1" && printf x); f=${f%x}; shift; printf -- "$f" "$@"; }
+
+INTERVAL=600
+STATE=
+DRY=0
+FROM_STDIN=0
+# Seconds between power off and power on; the variable is for the tests.
+PAUSE=${MACBOOK91_BT_RECOVER_PAUSE:-2}
+
+err() { printf '%s: %s %s\n' "$PROG" "$(_ 'error:')" "$1" >&2; shift; [ $# -eq 0 ] || printf '  %s\n' "$@" >&2; }
+step() { printf '%s: %s\n' "$PROG" "$*" >&2; }
+usage_error() {
+	err "$@"
+	printf '%s\n' "$(tf 'Usage: %s COMMAND [OPTIONS]' "$PROG")" "$(tf "Run '%s --help' for more" "$PROG")" >&2
+	exit 2
+}
+
+usage() {
+	tf 'Usage: %s COMMAND [OPTIONS]
+
+Clear the Bluetooth lock-out of the MacBook9,1 controller: a paired device is
+refused ("Repeated Attempts", 0x17) until the adapter is power-cycled. The
+cycle disconnects every Bluetooth device for a few seconds. An adapter that is
+switched off stays off.
+
+Commands:
+  reset            power-cycle the adapter now
+  watch            follow the journal of bluetoothd and power-cycle the
+                   adapter when a connection to a paired device is refused
+                   (run by macbook91-wireless-bt-recover.service, which is
+                   not enabled by the package)
+
+Examples:
+  %s reset
+  sudo systemctl enable --now macbook91-wireless-bt-recover.service
+  %s watch --interval 1800
+
+Options:
+      --interval SEC  least seconds between two cycles by watch (default 600)
+      --state FILE    file that holds the time of the last cycle
+                      (default: %s)
+  -n, --dry-run       say what would happen, change nothing
+      --stdin         watch: read journal lines from standard input
+  -h, --help          show this help and exit
+  -V, --version       show the version and exit
+
+Exit status:
+  0  done, or nothing to do
+  1  the adapter could not be power-cycled, or the journal is unreadable
+  2  invalid usage
+
+Docs and bug reports: %s
+' "$PROG" "$PROG" "$PROG" '$XDG_RUNTIME_DIR/macbook91-wireless-bt-recover.last' "$HOMEPAGE"
+}
+
+default_state() { printf '%s/macbook91-wireless-bt-recover.last' "${XDG_RUNTIME_DIR:-/run}"; }
+
+# A device address in a journal line, as "AA:BB:..." (empty if none).
+address_of() {
+	local line=$1 a
+	a=$(grep -oE '([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}' <<<"$line" | head -n1)
+	[ -n "$a" ] || a=$(grep -oE 'dev_([0-9A-Fa-f]{2}_){5}[0-9A-Fa-f]{2}' <<<"$line" | head -n1 | sed -e 's/^dev_//' -e 's/_/:/g')
+	printf '%s' "$a"
+}
+
+# bluetoothctl never reads our stdin (the watch loop reads its lines there).
+btctl() { timeout 15 bluetoothctl "$@" </dev/null; }
+
+is_paired() { grep -qE '^[[:space:]]*Paired: yes' < <(btctl info "$1" 2>/dev/null); }
+
+# lockout_line LINE: success if the journal line shows the failure. The first
+# pattern is the one seen on the machine (an A2DP connect to the device is
+# refused); the second, a pairing that fails with AuthenticationCanceled, only
+# counts for a device that is already paired (docs/FINDINGS.md).
+lockout_line() {
+	local line=$1 addr
+	case $line in
+	*'avdtp_connect_cb()'*'Permission denied (13)'*) return 0 ;;
+	*AuthenticationCanceled* | *'Authentication Canceled'*)
+		addr=$(address_of "$line")
+		[ -n "$addr" ] && is_paired "$addr"
+		return ;;
+	esac
+	return 1
+}
+
+# cycle: power the adapter off and on, once. Returns 0 when done or when the
+# adapter is off on purpose, 1 on failure.
+cycle() {
+	local powered
+	powered=$(btctl show 2>/dev/null | awk '$1 == "Powered:" {print $2; exit}')
+	if [ "$powered" != yes ]; then
+		step "$(_ 'the adapter is off or not found; leaving it alone')"
+		return 0
+	fi
+	if [ "$DRY" = 1 ]; then
+		step "$(_ 'would power-cycle the adapter (dry run)')"
+		return 0
+	fi
+	step "$(_ 'power-cycling the adapter; Bluetooth devices disconnect for a few seconds')"
+	btctl power off >/dev/null || { err "$(_ 'cannot switch the adapter off')" "$(tf 'Try: %s' 'bluetoothctl power off')"; return 1; }
+	sleep "$PAUSE"
+	btctl power on >/dev/null || { err "$(_ 'cannot switch the adapter back on')" "$(tf 'Run: %s' 'bluetoothctl power on')"; return 1; }
+	step "$(_ 'adapter is on again')"
+}
+
+now() { date +%s; }
+
+# limited: success while the last cycle is less than INTERVAL seconds ago.
+limited() {
+	local last t
+	last=$(cat "$STATE" 2>/dev/null)
+	[[ $last =~ ^[0-9]+$ ]] || return 1
+	t=$(now)
+	(( t - last < INTERVAL ))
+}
+
+record() {
+	mkdir -p "$(dirname "$STATE")" 2>/dev/null
+	now >"$STATE" 2>/dev/null ||
+		step "$(tf 'cannot write %s; the rate limit does not hold' "$STATE")"
+}
+
+journal() { journalctl -u bluetooth.service -f -n 0 -o cat --no-pager </dev/null; }
+
+watch() {
+	local line rc=0
+	if [ "$FROM_STDIN" = 0 ]; then
+		command -v journalctl >/dev/null || { err "$(_ 'journalctl not found')"; exit 1; }
+		step "$(_ 'watching the journal of bluetoothd')"
+		exec < <(journal)
+	fi
+	while IFS= read -r line; do
+		lockout_line "$line" || continue
+		if limited; then
+			step "$(tf 'connection refused again; the last cycle was less than %d s ago, waiting' "$INTERVAL")"
+			continue
+		fi
+		step "$(_ 'a paired device is refused by the controller (lock-out)')"
+		# The time is kept before the cycle so that a failing cycle is not repeated in a loop.
+		[ "$DRY" = 1 ] || record
+		cycle || rc=1
+	done
+	[ "$FROM_STDIN" = 1 ] || { err "$(_ 'the journal stream ended')" "$(_ 'Is the journal readable? Run as root or as a member of the group systemd-journal.')"; exit 1; }
+	return "$rc"
+}
+
+# -h, --help and -V, --version win over everything else on the line.
+for a in "$@"; do
+	case $a in
+	--) break ;;
+	-h|--help) usage; exit 0 ;;
+	-V|--version) printf '%s %s\n%s\n' "$PROG" "$VERSION" "$(tf 'License: %s' GPL-3.0-or-later)"; exit 0 ;;
+	esac
+done
+cmd=
+while [ $# -gt 0 ]; do
+	case $1 in
+	--interval)
+		[ $# -ge 2 ] || usage_error "$(tf 'option needs a value: %s' "$1")"
+		[[ $2 =~ ^[0-9]+$ ]] || usage_error "$(tf 'not a number of seconds: %s' "$2")"
+		INTERVAL=$2; shift ;;
+	--state)
+		[ $# -ge 2 ] || usage_error "$(tf 'option needs a value: %s' "$1")"
+		STATE=$2; shift ;;
+	-n|--dry-run) DRY=1 ;;
+	--stdin) FROM_STDIN=1 ;;
+	--) shift; break ;;
+	-*) usage_error "$(tf 'unknown option: %s' "$1")" ;;
+	reset|watch)
+		[ -z "$cmd" ] || usage_error "$(tf 'unexpected argument: %s' "$1")"
+		cmd=$1 ;;
+	*) usage_error "$(tf 'unknown command: %s' "$1")" ;;
+	esac
+	shift
+done
+[ $# -eq 0 ] || usage_error "$(tf 'unexpected argument: %s' "$1")"
+[ -n "$cmd" ] || usage_error "$(_ 'no command given')"
+[ "$FROM_STDIN" = 0 ] || [ "$cmd" = watch ] || usage_error "$(_ '--stdin only goes with watch')"
+[ -n "$STATE" ] || STATE=$(default_state)
+
+command -v bluetoothctl >/dev/null || { err "$(_ 'bluetoothctl not found')" "$(tf 'Install it with: %s' 'sudo pacman -S bluez-utils')"; exit 1; }
+
+case $cmd in
+reset)
+	[ "$DRY" = 1 ] || record
+	cycle || exit 1 ;;
+watch) watch ;;
+esac

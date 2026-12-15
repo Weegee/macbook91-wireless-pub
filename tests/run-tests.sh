@@ -73,7 +73,7 @@ fi
 
 # 2. Scripts --------------------------------------------------------------------
 scripts=(packaging/fetch-upstream.sh packaging/promote-release.sh packaging/make-package.sh packaging/lib.sh
-	tools/macbook91-wireless-verify tools/kernel-series tools/dev-*.sh)
+	tools/macbook91-wireless-verify tools/macbook91-wireless-bt-recover tools/kernel-series tools/dev-*.sh)
 for f in "${scripts[@]}" tests/run-tests.sh packaging/arch/macbook91-wireless.install; do
 	bash -n "$f" || bad "syntax: $f"
 done
@@ -454,6 +454,9 @@ if [ -r src/macbook91-wireless/KERNEL-SERIES ]; then
 			ok "installed series trees ($have) equal KERNEL-SERIES and the lock series" ||
 			bad "series: trees '$have', KERNEL-SERIES '${sers[*]}', lock '$sers_lock'"
 		[ -x "$TMP/root/usr/bin/macbook91-wireless-verify" ] &&
+			[ -x "$TMP/root/usr/bin/macbook91-wireless-bt-recover" ] &&
+			cmp -s tools/macbook91-wireless-bt-recover.service "$TMP/root/usr/lib/systemd/system/macbook91-wireless-bt-recover.service" &&
+			[ ! -e "$TMP/root/etc" ] && ! grep -F '@PKGVER@' "$TMP/root/usr/bin/macbook91-wireless-bt-recover" >/dev/null &&
 			[ -r "$TMP/root/usr/lib/modprobe.d/macbook91-wireless.conf" ] && [ ! -e "$d/build" ] && ok "install layout" || bad "install layout"
 		# The installed tools carry the package version, not a placeholder.
 		vv=$(bash "$TMP/root/usr/bin/macbook91-wireless-verify" --version 2>&1)
@@ -513,7 +516,7 @@ fi
 # invalid option on the same line.
 ver=$(cat VERSION)
 tfail=""
-for t in tools/macbook91-wireless-verify tools/kernel-series packaging/fetch-upstream.sh packaging/promote-release.sh \
+for t in tools/macbook91-wireless-verify tools/macbook91-wireless-bt-recover tools/kernel-series packaging/fetch-upstream.sh packaging/promote-release.sh \
 	packaging/make-package.sh tools/dev-suspend-cycle.sh tools/dev-wlan-swap.sh "python3 -I packaging/mkdist.py"; do
 	# shellcheck disable=SC2086  # "python3 -I packaging/mkdist.py" is a command with arguments
 	set -- $t
@@ -637,7 +640,7 @@ done < <(tracked -- . ':!release' ':!diag' ':!patches' ':!LICENSE' ':!LICENSES' 
 # when the locale asks for it. Commands and options stay English.
 if command -v msgfmt >/dev/null && command -v xgettext >/dev/null; then
 	mkdir -p "$TMP/i18n/po/mkdist" "$TMP/i18n/po/dev" "$TMP/i18n/tools" "$TMP/i18n/packaging/arch"
-	cp tools/macbook91-wireless-verify tools/kernel-series "$TMP/i18n/tools/"
+	cp tools/macbook91-wireless-verify tools/macbook91-wireless-bt-recover tools/kernel-series "$TMP/i18n/tools/"
 	cp packaging/arch/macbook91-wireless.install "$TMP/i18n/packaging/arch/"
 	cp packaging/mkdist.py packaging/*.sh "$TMP/i18n/packaging/"
 	cp tools/dev-*.sh "$TMP/i18n/tools/"
@@ -681,6 +684,82 @@ if command -v msgfmt >/dev/null && command -v xgettext >/dev/null; then
 	fi
 else
 	skip "message catalogs: gettext tools not found"
+fi
+
+# 9. Bluetooth lock-out recovery ----------------------------------------------
+# macbook91-wireless-bt-recover with a fake bluetoothctl in PATH: no hardware,
+# no root. The fake logs every call; "Powered" and "Paired" answers come from
+# files. The journal lines are the ones bluetoothd wrote on the machine
+# (address replaced by a made-up one).
+BT=$TMP/bt
+mkdir -p "$BT/bin"
+cat >"$BT/bin/bluetoothctl" <<'FAKE'
+#!/bin/sh
+echo "$*" >>"$BT_DIR/calls"
+case $1 in
+show) printf 'Controller %s\n\tPowered: %s\n' "$(printf '%s:%s:%s:%s:%s:%s' 00 00 00 00 00 01)" "$(cat "$BT_DIR/powered")" ;;
+info) printf 'Device %s\n\tPaired: %s\n' "$2" "$(cat "$BT_DIR/paired")" ;;
+esac
+FAKE
+chmod +x "$BT/bin/bluetoothctl"
+# The made-up address is built, not written out: no address stays in a tracked file.
+mac=$(printf '%s:' AA BB CC DD EE 01); mac=${mac%:}
+refused="profiles/audio/avdtp.c:avdtp_connect_cb() connect to $mac: Permission denied (13)"
+noise='src/adapter.c:adapter_service_add() service added'
+canceled="device $mac failed: org.bluez.Error.AuthenticationCanceled"
+bt() { # bt LINES...: run watch on the lines, with the state file $BT/state; prints the calls
+	: >"$BT/calls"
+	printf '%s\n' "$@" | env BT_DIR="$BT" PATH="$BT/bin:$PATH" MACBOOK91_BT_RECOVER_PAUSE=0 \
+		bash tools/macbook91-wireless-bt-recover watch --stdin --state "$BT/state" ${BT_ARGS-} 2>"$BT/err" >"$BT/out"
+	echo $? >"$BT/rc"
+	grep -E '^power' "$BT/calls" | paste -sd' '
+}
+btfail=""
+echo yes >"$BT/powered"; echo no >"$BT/paired"
+rm -f "$BT/state"
+[ -z "$(bt "$noise" "$noise")" ] && [ ! -e "$BT/state" ] || btfail+=" noise-resets"
+[ "$(bt "$noise" "$refused")" = "power off power on" ] && [ -s "$BT/state" ] && [ "$(cat "$BT/rc")" = 0 ] || btfail+=" no-reset-on-refused"
+# Rate limit: the second failure within the interval does nothing (the state file is still fresh).
+[ -z "$(bt "$refused" "$refused")" ] && grep -F 'less than 600 s ago' "$BT/err" >/dev/null || btfail+=" no-rate-limit"
+# After the interval the next failure power-cycles again; two failures in one stream cycle only once.
+echo $(( $(date +%s) - 601 )) >"$BT/state"
+[ "$(bt "$refused" "$refused" "$refused")" = "power off power on" ] || btfail+=" not-once-per-interval"
+# A short interval from the option, a state that is not a number counts as no state.
+echo $(( $(date +%s) - 5 )) >"$BT/state"
+[ "$(BT_ARGS='--interval 2' bt "$refused")" = "power off power on" ] || btfail+=" interval-option"
+echo garbage >"$BT/state"
+[ "$(bt "$refused")" = "power off power on" ] || btfail+=" bad-state"
+# AuthenticationCanceled counts only for a paired device.
+rm -f "$BT/state"
+[ -z "$(bt "$canceled")" ] || btfail+=" canceled-unpaired"
+echo yes >"$BT/paired"
+[ "$(bt "$canceled")" = "power off power on" ] || btfail+=" canceled-paired"
+# An adapter that is off stays off; a dry run changes nothing and keeps no state.
+rm -f "$BT/state"; echo no >"$BT/powered"
+[ -z "$(bt "$refused")" ] && grep -F 'leaving it alone' "$BT/err" >/dev/null || btfail+=" off-adapter-touched"
+echo yes >"$BT/powered"; rm -f "$BT/state"
+[ -z "$(BT_ARGS=--dry-run bt "$refused")" ] && [ ! -e "$BT/state" ] && grep -F 'dry run' "$BT/err" >/dev/null || btfail+=" dry-run"
+# The manual command cycles at once and records the time; nothing goes to stdout.
+: >"$BT/calls"
+env BT_DIR="$BT" PATH="$BT/bin:$PATH" MACBOOK91_BT_RECOVER_PAUSE=0 bash tools/macbook91-wireless-bt-recover reset --state "$BT/state" >"$BT/out" 2>"$BT/err"
+btrc=$?
+[ "$btrc" = 0 ] && [ "$(grep -E '^power' "$BT/calls" | paste -sd' ')" = "power off power on" ] && [ -s "$BT/state" ] && [ ! -s "$BT/out" ] || btfail+=" reset-command"
+# Usage errors: exit 2, nothing on stdout.
+for a in "" "frobnicate" "reset --stdin" "watch --interval x" "watch --state"; do
+	# shellcheck disable=SC2086
+	o=$(bash tools/macbook91-wireless-bt-recover $a 2>/dev/null); rc=$?
+	{ [ "$rc" = 2 ] && [ -z "$o" ]; } || btfail+=" usage[$a]"
+done
+[ -z "$btfail" ] && ok "bt-recover: pattern match, one cycle per interval, paired-only cancel, off adapter, dry run, usage" || bad "bt-recover:$btfail"
+# The unit: runs the watcher from /usr/bin, installs under a target that only an
+# enable would link, and the package enables nothing.
+U=tools/macbook91-wireless-bt-recover.service
+if grep -qx 'ExecStart=/usr/bin/macbook91-wireless-bt-recover watch --interval 600 --state /run/macbook91-wireless/bt-recover.last' "$U" &&
+	grep -qx 'RuntimeDirectory=macbook91-wireless' "$U" && grep -qx 'WantedBy=bluetooth.target' "$U" &&
+	! grep -E 'systemctl|enable' Makefile packaging/arch/macbook91-wireless.install | grep -v '^[^:]*:[[:space:]]*#' | grep -E 'enable' >/dev/null; then
+	ok "bt-recover unit: ExecStart, state directory, target; nothing enables it"
+else
+	bad "bt-recover unit or an install step that enables it"
 fi
 
 echo

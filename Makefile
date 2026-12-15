@@ -72,6 +72,12 @@ install:
 	install -Dm755 tools/macbook91-wireless-verify \
 		"$(DESTDIR)$(PREFIX)/bin/macbook91-wireless-verify"
 	sed -i "s/@PKGVER@/$(VERSION)/" "$(DESTDIR)$(PREFIX)/bin/macbook91-wireless-verify"
+	# The Bluetooth lock-out watcher: installed, never enabled by the package.
+	install -Dm755 tools/macbook91-wireless-bt-recover \
+		"$(DESTDIR)$(PREFIX)/bin/macbook91-wireless-bt-recover"
+	sed -i "s/@PKGVER@/$(VERSION)/" "$(DESTDIR)$(PREFIX)/bin/macbook91-wireless-bt-recover"
+	install -Dm644 tools/macbook91-wireless-bt-recover.service \
+		"$(DESTDIR)$(PREFIX)/lib/systemd/system/macbook91-wireless-bt-recover.service"
 	install -Dm755 tools/kernel-series "$(DESTDIR)$(PREFIX)/lib/$(MODNAME)/kernel-series"
 	sed -i "s/@PKGVER@/$(VERSION)/" "$(DESTDIR)$(PREFIX)/lib/$(MODNAME)/kernel-series"
 	install -Dm644 tools/macbook91-wireless-series.hook \

@@ -4,6 +4,23 @@ Versions have the form YYYYMMDD.NN (release date, NN counts releases that
 day); the tag is v<version>. Releases before 20261021.01 are not part of this
 repository. Test evidence per version is in [test-status.json](test-status.json).
 
+## 20261216.01 (2026-12-16)
+
+No driver change. A new command clears the Bluetooth lock-out of the controller.
+
+- `macbook91-wireless-bt-recover reset` power-cycles the adapter when the
+  controller refuses a paired device (HCI reason 0x17); `watch` does it
+  by itself when bluetoothd logs the refusal, at most once per 10 minutes.
+- `macbook91-wireless-bt-recover.service` runs `watch`. The package installs
+  it but does not enable it: see [bluetooth-lockout.md](bluetooth-lockout.md).
+- `macbook91-wireless-verify` warns about refused connections this boot and
+  reports whether the unit runs.
+- The package payload differs from 20261208.01 in the Makefile, README, `po/`
+  and `tools/macbook91-wireless-verify`, and adds the command and the unit;
+  patches, `series/` and `dkms.conf` are identical.
+  Tests: `make test` 70 ok, 0 failed, with a fake `bluetoothctl`. Not run on
+  the hardware.
+
 ## 20261208.01 (2026-12-08)
 
 No driver change. The messages of the package are translatable; German comes

@@ -7,7 +7,7 @@
 
 pkgname=macbook91-wireless-dkms
 _pkgname="${pkgname%-dkms}"
-pkgver=20261208.01
+pkgver=20261216.01
 pkgrel=1
 pkgdesc="Patched brcmfmac and hci_uart for WLAN and Bluetooth of the Apple MacBook9,1 (DKMS)"
 arch=('x86_64')
@@ -51,7 +51,7 @@ makedepends=('make' 'gettext')
 # against packaging/upstream.lock before it enters the tarball; makepkg
 # downloads nothing, and DKMS rebuilds during kernel upgrades run offline.
 source=("$pkgname-$pkgver.tar")
-sha256sums=('b44fa2df8a409c7eb14accacf761bcf43014db632ac9231dbac8ece442a485f2')
+sha256sums=('ababb3dc1e5d4468c58b04f79dff5b4e1731c8e30d6f46a768ec5028f9de1b2a')
 
 package() {
     depends=('dkms' 'linux-firmware-broadcom' 'linux-cachyos-lts-headers')

@@ -27,7 +27,8 @@ template() {
 }
 
 template "po/$name.pot" "the $name tools" -L Shell --keyword= -k_ -ktf:1 -ktn:2,3 \
-	tools/macbook91-wireless-verify tools/kernel-series "packaging/arch/$name.install"
+	tools/macbook91-wireless-verify tools/macbook91-wireless-bt-recover tools/kernel-series \
+	"packaging/arch/$name.install"
 template po/mkdist/macbook91-mkdist.pot packaging/mkdist.py -L Python -k_ -kngettext:1,2 \
 	packaging/mkdist.py
 template po/dev/macbook91-wireless-dev.pot "the development and packaging scripts" \

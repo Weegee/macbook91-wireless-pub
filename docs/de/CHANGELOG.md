@@ -6,6 +6,25 @@ Teil dieses Repositorys. Testbelege je Version stehen in
 [test-status.json](../test-status.json). Englisches Original:
 [CHANGELOG.md](../CHANGELOG.md).
 
+## 20261216.01 (2026-12-16)
+
+Keine Treiberänderung. Ein neuer Befehl hebt die Bluetooth-Sperre des
+Controllers auf.
+
+- `macbook91-wireless-bt-recover reset` schaltet den Adapter aus und ein, wenn
+  der Controller ein gekoppeltes Gerät abweist (HCI-Grund 0x17); `watch` tut es
+  selbst, sobald bluetoothd die Ablehnung loggt, höchstens einmal in 10 Minuten.
+- `macbook91-wireless-bt-recover.service` führt `watch` aus. Das Paket
+  installiert sie, schaltet sie aber nicht ein: siehe
+  [bluetooth-lockout.md](bluetooth-lockout.md).
+- `macbook91-wireless-verify` warnt vor abgelehnten Verbindungen seit dem Start
+  und zeigt, ob die Unit läuft.
+- Der Inhalt des Pakets unterscheidet sich von 20261208.01 im Makefile, im
+  README, in `po/` und in `tools/macbook91-wireless-verify` und enthält zusätzlich
+  den Befehl und die Unit; Patches, `series/` und `dkms.conf` sind identisch.
+  Tests: `make test` 70 ok, 0 failed, mit einem falschen `bluetoothctl`. Nicht
+  auf der Hardware gelaufen.
+
 ## 20261208.01 (2026-12-08)
 
 Keine Treiberänderung. Die Meldungen des Pakets sind übersetzbar; Deutsch liegt
