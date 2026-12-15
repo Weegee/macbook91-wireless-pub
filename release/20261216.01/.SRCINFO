@@ -1,6 +1,6 @@
 pkgbase = macbook91-wireless-dkms
 	pkgdesc = Patched brcmfmac and hci_uart for WLAN and Bluetooth of the Apple MacBook9,1 (DKMS)
-	pkgver = 20261124.01
+	pkgver = 20261216.01
 	pkgrel = 1
 	url = https://github.com/Weegee/macbook91-wireless-pub
 	install = macbook91-wireless.install
@@ -11,10 +11,12 @@ pkgbase = macbook91-wireless-dkms
 	license = ISC
 	license = MIT
 	makedepends = make
+	makedepends = gettext
 	optdepends = linux-cachyos-headers: build the patched drivers for the current CachyOS kernel as well
 	optdepends = bluez-utils: lets macbook91-wireless-verify read the Bluetooth state
-	source = macbook91-wireless-dkms-20261124.01.tar
-	sha256sums = 0f10a2425e9c1bfd07c18f533d0c3df36693041dc78c3a42b79b0fa4c2740e29
+	optdepends = gettext: lets the tools and the install note print their messages in German
+	source = macbook91-wireless-dkms-20261216.01.tar
+	sha256sums = ababb3dc1e5d4468c58b04f79dff5b4e1731c8e30d6f46a768ec5028f9de1b2a
 
 pkgname = macbook91-wireless-dkms
 	depends = dkms

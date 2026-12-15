@@ -1,0 +1,38 @@
+macbook91-wireless-dkms 20261216.01-1 - RELEASED
+
+State: released, tag v20261216.01 (2026-12-16). SHA256SUMS was regenerated
+with promote-release.sh --seal 20261216.01 in the tagged commit. The hardware
+gates (hw.runtime_modules_20261216_01_carried_over, hw.bt_recover_20261216_01)
+were NOT RUN; the module code is the same as in 20261208.01.
+
+What: new command macbook91-wireless-bt-recover (reset, watch) clears the
+Bluetooth lock-out of the controller (HCI reason 0x17); its service unit
+macbook91-wireless-bt-recover.service is installed but not enabled; the
+verifier macbook91-wireless-verify warns about refused connections this boot
+and reports whether the unit runs. No driver change. The patches, series/ and
+dkms.conf are unchanged. Details: docs/CHANGELOG.md, docs/bluetooth-lockout.md.
+
+Measured without hardware (2026-12-16, on a second machine):
+- make dist twice (mkdist.py): the same tarball (sha256 ababb3dc...), pinned
+  in PKGBUILD. make arch-pkg built the package from it.
+- diff -r of the unpacked 20261208.01 and 20261216.01 tarballs: Makefile,
+  README.md, README.de.md, po/de.po, tools/macbook91-wireless-verify and
+  VERSION differ; tools/macbook91-wireless-bt-recover and its .service are
+  new; patches, series/ and dkms.conf do not differ.
+- namcap: no findings for the PKGBUILD; the package has the five known
+  warnings (docs/NAMCAP.md). The package lists the command and the unit.
+- tests/run-tests.sh: 70 ok, 0 failed, 0 skipped (Bluetooth checks against a
+  fake bluetoothctl). Private tests: 29 passed, 0 failed, 1 blocked (the
+  hooksPath check, which needs a configured clone); the export guard over the
+  working tree: 0 hits.
+- The modules were not built for this version, and the verifier was not run
+  on the modules of this version.
+
+NOT RUN for 20261216.01: installing this package, enabling the unit, running
+bt-recover against a real lock-out, and every hardware check. Carried over
+from 20261208.01 and earlier, because the module code is unchanged: see
+docs/test-status.json.
+
+Local build of this release, for information only: not tracked, not one of the
+release files and not reproducible (makepkg output differs per machine):
+40590b9c97197494e13c895a26dc7ae166820f61892cf3798ea6f14bd47d2b6b  macbook91-wireless-dkms-20261216.01-1-x86_64.pkg.tar.zst

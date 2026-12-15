@@ -11,30 +11,32 @@
 # Whether the running kernel is of a series the package supports, and what to
 # do if not, is /usr/lib/macbook91-wireless/kernel-series's answer: the same
 # script and text as the pacman hook and macbook91-wireless-verify.
+# Translated through the package's catalog (po/de.po); without gettext the
+# English text stays.
+_() { gettext -d macbook91-wireless -- "$1" 2>/dev/null || printf '%s' "$1"; }
+
 _note() {
     local running msg
     running=$(uname -r)
     if ! command -v clang >/dev/null 2>&1 &&
         grep -qsx 'CONFIG_CC_IS_CLANG=y' /usr/lib/modules/"$running"/build/.config; then
-        cat >&2 <<'MSG'
-macbook91-wireless: warning: the running kernel is built with clang, which is not installed
-  DKMS cannot build the modules without it. Install the compiler with:
-      sudo pacman -S clang lld llvm
-MSG
+        printf 'macbook91-wireless: %s %s\n' "$(_ 'warning:')" \
+            "$(_ 'the running kernel is built with clang, which is not installed')" >&2
+        printf '  %s\n      sudo pacman -S clang lld llvm\n' \
+            "$(_ 'DKMS cannot build the modules without it. Install the compiler with:')" >&2
     fi
     msg=$(/usr/lib/macbook91-wireless/kernel-series --kernel "$running") ||
-        printf '%s\n' "$msg" | sed -e '1s/^/macbook91-wireless: warning: /' -e '2,$s/^/  /' >&2
-    cat >&2 <<'MSG'
-macbook91-wireless: note: reboot to use the patched drivers, or load them now
-  (WLAN and Bluetooth drop for a few seconds):
-      sudo macbook91-wireless-verify --reload
-  Then check, now or after the next reboot:
-      macbook91-wireless-verify
-MSG
+        printf '%s\n' "$msg" | sed -e "1s/^/macbook91-wireless: $(_ 'warning:') /" -e '2,$s/^/  /' >&2
+    printf 'macbook91-wireless: %s %s\n' "$(_ 'note:')" \
+        "$(_ 'reboot to use the patched drivers, or load them now')" >&2
+    printf '  %s\n      sudo macbook91-wireless-verify --reload\n' \
+        "$(_ '(WLAN and Bluetooth drop for a few seconds):')" >&2
+    printf '  %s\n      macbook91-wireless-verify\n' \
+        "$(_ 'Then check, now or after the next reboot:')" >&2
 }
 
 post_install() {
-    echo 'macbook91-wireless: installed' >&2
+    printf 'macbook91-wireless: %s\n' "$(_ 'installed')" >&2
     _note
 }
 
